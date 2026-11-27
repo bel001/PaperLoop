@@ -22,8 +22,9 @@ graph TD
 | --- | --- | --- |
 | `apps/landing` | Implemented (placeholder) | Public marketing website. Astro 7, Tailwind CSS 4, static output |
 | `apps/web` | Implemented (placeholder) | The PaperLoop application. React 19, Vite 8. Offline-first PWA planned |
-| `packages/*` | Planned | Shared libraries, see [`packages/README.md`](../packages/README.md) |
-| `marketing/` | Planned content | Brand and launch materials, never imported by apps |
+| `packages/brand` | Implemented (Phase 01) | Design tokens, self-hosted fonts, contrast tests, approved logo family, icons, social images. Used by both apps via `workspace:*` |
+| `packages/*` (others) | Planned | Shared libraries, see [`packages/README.md`](../packages/README.md) |
+| `marketing/` | Brand guidelines (Phase 01) | Brand and launch materials, never imported by apps |
 | `docs/` | Implemented | Technical docs (English) and user docs (`en/`, `es/`) |
 | `.kiro/` | Implemented | Kiro steering, specs, and hooks |
 | `scripts/pnpm.mjs` | Implemented | Re-invokes the running pnpm for root scripts ([ADR-0002](decisions/0002-pnpm-via-corepack.md)) |
@@ -49,11 +50,23 @@ Each app has its own `package.json`, configuration, `dist/` output, and `dev`, `
 
 `tsconfig.base.json` holds the shared strict rules (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `verbatimModuleSyntax`). `apps/web` extends it. `apps/landing` extends Astro's `strictest` preset and then the base. TypeScript 6.0.3 is defined once in the pnpm catalog ([ADR-0001](decisions/0001-typescript-6.md)).
 
+## Styling
+
+Both apps import `@paperloop/brand/fonts.css`, `tokens.css`, and `base.css`. `apps/landing` maps Tailwind utilities to the brand variables with `@paperloop/brand/tailwind.css`. `apps/web` uses plain CSS with the same variables ([ADR-0003](decisions/0003-app-styling-css-custom-properties.md)). Only `packages/brand/src/tokens.css` defines color values.
+
+Logos are imported from `@paperloop/brand/logo/*`. Favicons and app icons are served and emitted at each site root by `paperloopBrandIcons()` from `@paperloop/brand/vite`, so apps keep no copies. Brand assets are generated at authoring time by `packages/brand/scripts/build-assets.mjs` (devDependencies only) and committed.
+
+`astro dev` also serves a review board at `/brand-preview`, injected by a dev-only integration in `apps/landing/astro.config.mjs`. It is not part of production builds.
+
+## Tests
+
+`corepack pnpm test` runs each workspace's `test` script. Today that means the `packages/brand` tests (WCAG contrast, product identity, generated asset checks), which use Node's built-in test runner with no test framework installed. `corepack pnpm validate` runs type checks, tests, and builds.
+
 ## Supply chain
 
 - One lockfile (`pnpm-lock.yaml`), exact direct versions, `--frozen-lockfile` for verification.
 - pnpm defaults kept: `strictDepBuilds` (dependency build scripts need explicit approval in `allowBuilds`) and `minimumReleaseAge` (versions younger than 24 hours are not installed).
-- No dependency in Phase 00 required a build script, so `allowBuilds` is empty.
+- No dependency has required a build script so far, so `allowBuilds` is empty.
 
 ## Planned architecture (not implemented)
 
@@ -65,4 +78,4 @@ Each app has its own `package.json`, configuration, `dist/` output, and `dev`, `
 
 ## Privacy
 
-No analytics, trackers, external fonts, or CDNs. Astro CLI telemetry is disabled by the root scripts (`ASTRO_TELEMETRY_DISABLED=1`).
+No analytics, trackers, external fonts, or CDNs. Fonts are bundled from `packages/brand/fonts/` into each app's `dist/`. Astro CLI telemetry is disabled by the root scripts (`ASTRO_TELEMETRY_DISABLED=1`).

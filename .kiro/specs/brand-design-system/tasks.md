@@ -1,0 +1,25 @@
+# Implementation Plan: Brand Identity and Design System (Phase 01)
+
+- [x] 1. Create `packages/brand` (package.json, tsconfig, exports, README). _Req 1.1, 1.2, 1.4_
+- [x] 2. Vendor fonts: three Latin variable WOFF2 files and their official OFL.txt, plus `fonts.css`. _Req 3.1–3.3_
+- [x] 3. Write `tokens.css` (primitives, semantic light-dark roles, type, spacing, radius, shadows, motion, touch target, reduced motion, print). _Req 2.1–2.3, 2.5, 4.1, 4.2_
+- [x] 4. Implement `contrast.ts` and `contrast.test.ts`. All 104 checks pass. _Req 2.4_
+- [x] 5. Add `base.css` and the Tailwind adapter `tailwind.css`. _Req 1.2, 5.2_
+- [x] 6. Consume the package in both apps via `workspace:*`. Remove the duplicated placeholder colors. _Req 1.1, 1.3_
+- [x] 7. Record ADR-0003 (app styling strategy). _Req 5.1_
+- [x] 8. Create the three logo concept SVGs and check them at raster sizes. _Req 6.1, 6.2_
+- [x] 9. Build the dev-only `/brand-preview` comparison board. _Req 6.3, 6.4_
+- [x] 10. Write the bilingual brand guidelines in `marketing/brandbook/`. _Req 7.1, 7.2_
+- [x] 11. Update notices, architecture, READMEs, steering, and Kiro usage docs. _Req 3.1, 8.2_
+- [x] 12. Run validation: `validate`, contrast tests, dist font and external-request checks, dev board HTTP check. _Req 3.4, 8.1, 8.2_
+- [x] 13. **Gate:** the owner selects a logo concept. The owner selected Concept A, Paper Branch. _Req 6.5_
+- [x] 14. Produce the production logo family and icons from Concept A:
+  - Refined and small-size symbols.
+  - Outlined wordmark.
+  - Horizontal and vertical lockups in light, dark, black, white, and print versions.
+  - Favicons (svg, ico, 16, 32), apple-touch, 192, 512, and maskable icons.
+  - OG EN/ES, GitHub preview, and the presentation images.
+  - Integration into both apps through `paperloopBrandIcons()`.
+  - Guidelines finalized.
+  - Verified by `assets.test.ts`, builds, and Playwright at 1440, 768, and 390 px.
+- [x] 15. Remove the unselected concepts and the `./concepts/*` export. Keep `exploration/README.md` and `concept-a-original.svg` as the record.

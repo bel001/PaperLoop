@@ -4,37 +4,51 @@ inclusion: always
 
 # Brand: Electric Ink
 
-## Palette
+## Taglines
 
-| Token | Hex | Primary use |
+| | English | Español |
 | --- | --- | --- |
-| Electric Blue | `#254CFF` | Primary actions, links, brand mark |
-| Tangerine | `#FF6B35` | Highlights, conflicts, attention states |
-| Sun Yellow | `#FFD84D` | Accents, markers, "paper highlight" moments |
-| Deep Ink | `#101828` | Text, dark surfaces |
-| Cloud White | `#F8FAFF` | Backgrounds, light surfaces |
-
-Contrast rules: body text uses Deep Ink on Cloud White (or the reverse). Do not place body text in Sun Yellow or Tangerine on Cloud White. Verify every new color pairing against WCAG 2.2 AA.
-
-## Typography
-
-- Headlines: **Space Grotesk**
-- Body and interface: **Inter**
-- Technical information (revision IDs, hashes, diffs, QR payloads): **JetBrains Mono**
-
-All three are open-licensed (SIL OFL 1.1). Self-host them as local files; do not load them from Google Fonts or another CDN.
-
-## Personality per surface
-
-- `apps/landing`: bold, vibrant, contemporary, distinctive. Big type, confident color blocks, paper and ink motifs.
-- `apps/web`: professional, accessible, clean, efficient. Color carries meaning (status, conflict, revision), not decoration.
-
-Both surfaces share tokens and typography. Their layouts differ.
-
-## Avoid
-
-Generic AI gradients (purple-to-blue blobs), heavy glassmorphism, muted corporate grays as the main palette, decoration that does not communicate anything.
+| Brand | Git for the physical world. | Git para el mundo físico. |
+| Marketing | Work on paper. Sync without losing a thing. | Trabaja en papel. Sincroniza sin perder información. |
 
 ## Source of truth
 
-From Phase 01 on, tokens live in `packages/brand`. Until then this file is the reference. The full brandbook belongs in `marketing/brandbook/`.
+- Tokens, fonts, and contrast tests: `packages/brand` (`src/tokens.css`). Never hard-code hex colors or font stacks in apps. Use `--pl-*` semantic tokens.
+- Guidelines: `marketing/brandbook/brand-guidelines.md` (EN) and `brand-guidelines.es.md` (ES).
+- Logo: **approved, Concept A "Paper Branch"**. Production files live in `packages/brand/logo/`, `icons/`, and `social/`, generated from `logo/source/` by `pnpm --filter @paperloop/brand build:assets`. Never copy logo or icon files into apps:
+  - Import SVGs from `@paperloop/brand/logo/*`.
+  - Serve icons with `paperloopBrandIcons()` from `@paperloop/brand/vite`.
+- Below 32 px, use `paperloop-symbol-small.svg`. In print, use `paperloop-print.svg`.
+- Product name and taglines: `@paperloop/brand/identity`. "PaperLoop" is a working name that has not been cleared as a trademark. Never claim it has been.
+
+## Palette
+
+| Token | Hex | Role |
+| --- | --- | --- |
+| Electric Blue | `#254CFF` | Primary actions, links, digital revisions |
+| Tangerine | `#FF6B35` | Physical branches, merge conflicts |
+| Sun Yellow | `#FFD84D` | Highlights, warnings, dark-mode focus |
+| Deep Ink | `#101828` | Text, dark surfaces |
+| Cloud White | `#F8FAFF` | Light backgrounds, text on blue |
+
+Rules:
+
+- Text on Tangerine or Sun Yellow surfaces is always Deep Ink.
+- Never use Tangerine or Sun Yellow as text on light backgrounds.
+- In dark mode, primary buttons and links use `--pl-blue-300`, because Electric Blue on Deep Ink is only 3.01:1.
+- Status and conflicts always pair color with an icon and a text label.
+- Add every new color pairing to `CONTRAST_PAIRS` in `packages/brand/src/contrast.ts`, and keep `pnpm test` passing.
+
+## Typography
+
+Space Grotesk for headlines and the wordmark, Inter for body and UI, JetBrains Mono for revision and document IDs. The fonts are self-hosted variable WOFF2 files (Latin subset, OFL 1.1). Never load fonts from a CDN.
+
+## Personality per surface
+
+- `apps/landing`: bold, vibrant, contemporary. Big type, confident color blocks, paper and ink motifs. Uses Tailwind through `@paperloop/brand/tailwind.css`.
+- `apps/web`: professional, accessible, clean, efficient. Color carries meaning, not decoration. Uses plain CSS with brand custom properties (ADR-0003).
+- Printed documents: recognition accuracy before branding. Monochrome logo in the header only.
+
+## Avoid
+
+Generic AI gradients, heavy glassmorphism, muted corporate grays as the main palette, repetitive card grids, stock photography, Halloween decorations, and decoration that does not communicate anything.

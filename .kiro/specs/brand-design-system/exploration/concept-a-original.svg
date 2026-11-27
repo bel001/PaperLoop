@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>PaperLoop logo concept A: Paper Branch (exploratory)</title>
+  <style>
+    .pla-sheet { fill: var(--pl-logo-primary, #254CFF); }
+    .pla-fold { fill: var(--pl-logo-secondary, #FFD84D); }
+    .pla-edge { fill: none; stroke: var(--pl-logo-paper, #F8FAFF); stroke-width: 4.5; stroke-linecap: round; }
+    .pla-commit { fill: var(--pl-logo-paper, #F8FAFF); }
+    .pla-change { fill: var(--pl-logo-secondary, #FFD84D); stroke: var(--pl-logo-paper, #F8FAFF); stroke-width: 3; }
+  </style>
+  <!-- Sheet of paper with a folded corner -->
+  <path class="pla-sheet" d="M14 6h24l14 14v34a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z"/>
+  <path class="pla-fold" d="M38 6v10a4 4 0 0 0 4 4h10Z"/>
+  <!-- Revision line with a paper branch that leaves and merges back -->
+  <path class="pla-edge" d="M24 18v28"/>
+  <path class="pla-edge" d="M24 19c11 0 14 6 14 13s-3 13-14 13"/>
+  <circle class="pla-commit" cx="24" cy="18" r="5"/>
+  <circle class="pla-commit" cx="24" cy="46" r="5"/>
+  <circle class="pla-change" cx="38" cy="32" r="6"/>
+</svg>

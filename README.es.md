@@ -1,11 +1,13 @@
 [English](README.md) | **Español**
 
+<p><img src="packages/brand/logo/paperloop-logo.svg" alt="PaperLoop" height="56"></p>
+
 # PaperLoop
 
 **Git for the physical world.**
 *Work on paper. Sync without losing a thing.*
 
-> Git para el mundo físico. Trabaja en papel. Sincroniza sin perder nada.
+> Git para el mundo físico. Trabaja en papel. Sincroniza sin perder información.
 
 ## Acerca de
 
@@ -17,11 +19,13 @@ PaperLoop se desarrolla para el hackathon Kiroween 2026 (categoría Frankenstein
 
 ## Estado
 
-**Fase 00: base del proyecto.** El repositorio contiene la configuración del monorepo y páginas provisionales para ambas apps. Las funciones del producto descritas arriba están **planificadas, todavía no implementadas**. Aún no hay un despliegue público.
+**Fase 01 completada: identidad de marca y sistema de diseño.** El repositorio contiene el monorepo, el paquete de marca compartido con la familia de logo aprobada y páginas provisionales para ambas apps. Las funciones del producto descritas arriba están **planificadas, todavía no implementadas**. Aún no hay un despliegue público.
 
 | Capacidad | Estado |
 | --- | --- |
 | Monorepo, TypeScript estricto, builds independientes | Implementado |
+| Tokens de marca compartidos, fuentes alojadas localmente, pruebas de contraste (`packages/brand`) | Implementado |
+| Familia de logo, favicons, iconos de app, imágenes para redes | Implementado (Paper Branch) |
 | Sitio de marketing (`apps/landing`) | Página provisional |
 | Aplicación (`apps/web`) | Página provisional |
 | Espacio de trabajo de inventario, versiones, motor de conciliación | Planificado (Fases 03–04) |
@@ -63,16 +67,17 @@ Ejecútalos desde la raíz del repositorio:
 | `corepack pnpm build` | Compila ambas apps |
 | `corepack pnpm preview:landing` | Sirve el sitio de marketing compilado |
 | `corepack pnpm preview:web` | Sirve la aplicación compilada (http://localhost:4173/) |
-| `corepack pnpm typecheck` | Verifica los tipos de ambas apps |
-| `corepack pnpm validate` | Verifica tipos y compila ambas apps. Termina con error si algo falla |
+| `corepack pnpm typecheck` | Verifica los tipos de todos los workspaces |
+| `corepack pnpm test` | Ejecuta las pruebas de los workspaces (contraste de la marca) |
+| `corepack pnpm validate` | Verifica tipos, ejecuta pruebas y compila. Termina con error si algo falla |
 
 ## Estructura del repositorio
 
 ```
 apps/landing/   Sitio de marketing con Astro
 apps/web/       Aplicación con React + Vite
-packages/       Bibliotecas compartidas (planificadas, ver packages/README.md)
-marketing/      Materiales de marca y lanzamiento
+packages/brand/ Tokens de diseño, fuentes, logo, iconos (ver packages/brand/README.md)
+marketing/      Guía de marca y materiales de lanzamiento
 docs/           Documentación técnica (inglés) y de usuario (docs/en, docs/es)
 scripts/        Scripts auxiliares del workspace
 .kiro/          Steering, specs y hooks de Kiro
@@ -83,6 +88,7 @@ scripts/        Scripts auxiliares del workspace
 
 - [Steering de Kiro](.kiro/steering/) y [especificaciones](.kiro/specs/)
 - [Documentación técnica](docs/README.md) (en inglés), incluida la [arquitectura](docs/architecture.md) y los [registros de decisiones](docs/decisions/)
+- [Guía de marca](marketing/brandbook/brand-guidelines.es.md)
 - [Guía de usuario](docs/es/README.md)
 - [Cómo se usa Kiro](docs/kiro-usage.md) (en inglés)
 - [Cómo contribuir](CONTRIBUTING.md) (en inglés)
@@ -93,4 +99,4 @@ PaperLoop no tiene analíticas, rastreadores ni servicios externos en tiempo de 
 
 ## Licencia
 
-[MIT](LICENSE) © 2026 bel001. El software de terceros figura en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE) © 2026 bel001. "PaperLoop" es un nombre de trabajo y no se ha verificado como marca registrada. El software de terceros figura en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

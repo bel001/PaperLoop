@@ -1,5 +1,7 @@
 **English** | [Español](README.es.md)
 
+<p><img src="packages/brand/logo/paperloop-logo.svg" alt="PaperLoop" height="56"></p>
+
 # PaperLoop
 
 **Git for the physical world.**
@@ -15,11 +17,13 @@ PaperLoop is built for the Kiroween 2026 hackathon (Frankenstein category).
 
 ## Status
 
-**Phase 00: project foundation.** The repository contains the monorepo setup and placeholder pages for both apps. The product features described above are **planned, not implemented yet**. There is no public deployment yet.
+**Phase 01 complete: brand identity and design system.** The repository contains the monorepo, the shared brand package with the approved logo family, and placeholder pages for both apps. The product features described above are **planned, not implemented yet**. There is no public deployment yet.
 
 | Capability | Status |
 | --- | --- |
 | Monorepo, strict TypeScript, independent app builds | Implemented |
+| Shared brand tokens, self-hosted fonts, contrast tests (`packages/brand`) | Implemented |
+| Logo family, favicons, app icons, social images | Implemented (Paper Branch) |
 | Marketing site (`apps/landing`) | Placeholder page |
 | Application (`apps/web`) | Placeholder page |
 | Inventory workspace, versioning, merge engine | Planned (Phases 03–04) |
@@ -61,16 +65,17 @@ Run from the repository root:
 | `corepack pnpm build` | Build both apps |
 | `corepack pnpm preview:landing` | Serve the built marketing site |
 | `corepack pnpm preview:web` | Serve the built application (http://localhost:4173/) |
-| `corepack pnpm typecheck` | Type-check both apps |
-| `corepack pnpm validate` | Type-check and build both apps. Exits non-zero on any failure |
+| `corepack pnpm typecheck` | Type-check all workspaces |
+| `corepack pnpm test` | Run workspace tests (brand contrast checks) |
+| `corepack pnpm validate` | Type-check, test, and build. Exits non-zero on any failure |
 
 ## Repository layout
 
 ```
 apps/landing/   Astro marketing site
 apps/web/       React + Vite application
-packages/       Shared libraries (planned, see packages/README.md)
-marketing/      Brand and launch materials
+packages/brand/ Design tokens, fonts, logo, icons (see packages/brand/README.md)
+marketing/      Brand guidelines and launch materials
 docs/           Technical docs (English) and user docs (docs/en, docs/es)
 scripts/        Workspace helper scripts
 .kiro/          Kiro steering, specs, and hooks
@@ -81,6 +86,7 @@ scripts/        Workspace helper scripts
 
 - [Kiro steering](.kiro/steering/) and [specifications](.kiro/specs/)
 - [Technical documentation](docs/README.md), including [architecture](docs/architecture.md) and [decision records](docs/decisions/)
+- [Brand guidelines](marketing/brandbook/brand-guidelines.md)
 - [User guide](docs/en/README.md)
 - [How Kiro is used](docs/kiro-usage.md)
 - [Contributing](CONTRIBUTING.md)
@@ -91,4 +97,4 @@ PaperLoop has no analytics, trackers, or external runtime services. Your data wi
 
 ## License
 
-[MIT](LICENSE) © 2026 bel001. Third-party software is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE) © 2026 bel001. "PaperLoop" is a working name and has not been cleared as a trademark. Third-party software is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

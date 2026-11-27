@@ -5,7 +5,7 @@ None of these tools is installed or configured. Each requires explicit owner app
 | Tool | Status | Intended use | Notes |
 | --- | --- | --- | --- |
 | Context7 (MCP) | Not installed | Up-to-date library documentation while coding | Development only |
-| Playwright MCP | Not installed | Browser inspection, visual checks, accessibility review | Development only. Playwright test runner decision in Phase 07 |
+| Playwright MCP (`@playwright/mcp`, Microsoft, Apache-2.0) | **Configured at user level** (Phase 01, owner-approved) | Browser inspection and visual review of the brand board | Development only. Not a project dependency, and not in any `package.json` or the lockfile. It runs through `npx` from `~/.kiro/settings/mcp.json`. Its output folder `.playwright-mcp/` is gitignored. Playwright test runner decision in Phase 07 |
 | Figma | Not installed | Design exploration for brand and UI | Exports must be committed as original assets with their source noted |
 | Google Stitch | Not installed | UI exploration | Output is a reference only, never copied into the product unreviewed |
 | External image-generation tools | Not used | Promotional imagery in `marketing/` | Check the tool's license terms. Record the tool and prompt source in `THIRD_PARTY_NOTICES.md`. Never shown as real product screenshots |

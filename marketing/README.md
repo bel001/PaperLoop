@@ -2,7 +2,7 @@
 
 Brandbook, promotional assets, social media content, blog posts, video scripts, and launch materials for PaperLoop, in English and Spanish.
 
-Status: empty. Content starts in Phase 01 (brandbook) and Phase 08 (launch assets).
+Status: brand guidelines v0.1 in [`brandbook/`](brandbook/brand-guidelines.md) ([Español](brandbook/brand-guidelines.es.md)). The logo is pending selection. Launch assets start in Phase 08.
 
 ## Rules
 

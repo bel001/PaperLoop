@@ -41,6 +41,50 @@ Kiro created always-included steering files under `.kiro/steering/`. They give e
 
 Frozen-lockfile install, `pnpm audit --prod`, type checks, independent builds, `validate` with deliberately injected failures (reverted afterwards), HTTP checks of both dev servers, and Git ignore, secret, and private-path scans. The results are in the Phase 00 completion report.
 
+## Phase 01: brand identity and design system
+
+### Spec
+
+`.kiro/specs/brand-design-system/` (requirements, design, tasks) is kept short to fit the hackathon timeline. The owner authorized implementation directly, with one creative gate: the owner chooses the logo concept before production assets are made.
+
+### Findings Kiro surfaced during the work
+
+- **Dark-mode primary contrast.** The automated contrast test failed on its first run: Electric Blue on the dark surface measured 2.69:1, below the 3:1 non-text minimum. Kiro changed the dark primary to a lighter blue with Deep Ink text, and the test then passed 104 of 104 checks.
+- **Sun Yellow and Tangerine as text.** Measured 1.32:1 and 2.72:1 on Cloud White. The tokens and guidelines restrict both to surfaces with Deep Ink text.
+- **Font sources.** Kiro verified that the Fontsource files are OFL-1.1 Google Fonts builds and cross-checked the copyright notices against `github.com/google/fonts`. It stored the official OFL texts next to the files. The Latin subset (U+0000–00FF) covers every Spanish character, so the larger `latin-ext` files were not needed.
+- **Logo legibility check without a browser tool.** No MCP or Playwright was available, so Kiro rasterized the SVG concepts with `sharp` (already in the tree through Astro) at 16–96px and inspected the images. The first version of concept C lost its merge detail in monochrome, so Kiro redesigned it before presenting it.
+- **Dev-only board.** An Astro integration injects `/brand-preview` only in `astro dev`. Kiro verified that `dist/brand-preview` is not produced.
+
+### Browser review with Playwright MCP
+
+After the owner approved it, Kiro used the Playwright MCP server (configured at user level, not a project dependency) to inspect the real `/brand-preview` page in Chromium at 1440×900, 768×1024, and 390×844, in light and dark themes. In-page measurements confirmed:
+
+- no horizontal overflow;
+- all three fonts loaded, with the Spanish glyphs present;
+- no external requests;
+- every concept's artwork inside the 80% maskable safe zone;
+- 104 of 104 contrast checks passing on the page.
+
+The screenshots revealed two defects that the earlier `sharp` rasters could not show, and Kiro fixed both:
+
+- Headings rendered at weight 400 because `base.css` set no heading weight.
+- On mobile, the rationale list squeezed into a narrow column.
+
+The only console error was a missing `favicon.ico`, which is expected until production assets exist.
+
+### Logo finalization
+
+The owner chose Concept A, Paper Branch. Kiro then:
+
+- Refined the symbol after looking at its own renders. The revision line now runs past both commits, the branch runs parallel before merging, and the middle commit was dropped because it merged with the line in monochrome.
+- Added a small-size symbol for 16–24 px.
+- Wrote `scripts/build-assets.mjs` to generate the full logo family, the icons, and the EN/ES social images from two editable sources and `identity.ts`.
+
+Problems found and fixed along the way:
+
+- The first wordmark render failed: opentype.js 2.0 shaping threw on the GSUB tables, and `toPathData()` emitted `NaN`. Kiro replaced both with a direct cmap lookup, kerning, and a local path serializer. A guard now fails the build on non-finite coordinates.
+- Playwright in a real browser confirmed the earlier `favicon.ico` 404 is resolved: HTTP 200 in both apps, with 0 console errors.
+
 ### Not used yet
 
-Agent hooks, MCP servers, and Kiro's optional integrations. Future entries will record them when they are actually used.
+Agent hooks, Kiro Powers, and MCP servers other than Playwright. Future entries will record them when they are actually used.

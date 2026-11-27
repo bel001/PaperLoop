@@ -1,10 +1,10 @@
 # Shared packages (planned)
 
-No package exists yet. Each package below is created in the phase that first needs it, with its own `package.json` named `@paperloop/<name>`. Apps consume packages through `workspace:*` dependencies.
+Only `brand` exists so far. Each other package below is created in the phase that first needs it, with its own `package.json` named `@paperloop/<name>`. Apps consume packages through `workspace:*` dependencies.
 
 | Package | Responsibility | May depend on | Created in |
 | --- | --- | --- | --- |
-| `brand` | Electric Ink design tokens (colors, typography, spacing), self-hosted font files, logo assets | nothing internal | Phase 01 |
+| [`brand`](brand/README.md) | **Created (Phase 01).** Electric Ink design tokens, self-hosted fonts, contrast tests, logo assets | nothing internal | Phase 01 |
 | `ui` | Reusable React UI components, only when at least two places need them | `brand` | Phase 01 or 03, when needed |
 | `core` | Domain models, revisions, diffs, merge engine, business validation. Pure TypeScript with no DOM or React | nothing internal | Phase 03/04 |
 | `documents` | Printable PDF generation and QR identification | `core` | Phase 05 |
