@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build output and framework caches
+dist/
+.astro/
+*.tsbuildinfo
+coverage/
+.cache/
+.tmp/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Environment files (commit only .env.example)
+.env
+.env.*
+!.env.example
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# Machine-specific Kiro MCP configuration may contain credentials.
+# Keep .kiro/steering, .kiro/specs, and .kiro/hooks tracked.
+.kiro/settings/mcp.json

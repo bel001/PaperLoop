@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Single source of truth for versions shared by several workspaces.
+catalog:
+  typescript: 6.0.3
+
+# Write exact versions to package.json files.
+savePrefix: ''
+
+# Dependency build scripts are denied unless reviewed and listed here.
+# strictDepBuilds and minimumReleaseAge keep their secure pnpm defaults.
+allowBuilds: {}
