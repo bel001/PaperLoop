@@ -19,6 +19,9 @@ PaperLoop's own code is licensed under the [MIT License](LICENSE). It uses the t
 | [@types/react-dom](https://github.com/DefinitelyTyped/DefinitelyTyped) | 19.3.0 | MIT | `apps/web` (dev) | No |
 | [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped) | 24.19.4 | MIT | `apps/web` (dev) | No |
 | [pnpm](https://github.com/pnpm/pnpm) | 12.23.0 | MIT | package manager (via Corepack) | No |
+| [sharp](https://github.com/lovell/sharp) | 0.35.5 | Apache-2.0 (libvips binary: LGPL-3.0-or-later) | `packages/brand` asset generator (dev) | No. Only its PNG output is committed |
+| [opentype.js](https://github.com/opentypejs/opentype.js) | 2.0.0 | MIT | `packages/brand` asset generator (dev) | No |
+| [@fontsource/space-grotesk](https://github.com/fontsource/font-files), [@fontsource/inter](https://github.com/fontsource/font-files), [@fontsource/jetbrains-mono](https://github.com/fontsource/font-files) | 5.3.0 | OFL-1.1 | `packages/brand` asset generator (dev): static weights used to outline text | No. The outlines appear in the logo artwork |
 
 ## Fonts (Phase 01, bundled in both apps)
 
@@ -51,6 +54,7 @@ To regenerate the full list: `corepack pnpm licenses list -r`.
 ## Future assets: attribution rules
 
 - **Fonts**: list any new font file in the table above, with its license file next to it.
+- **Logo and brand artwork**: the Paper Branch logo, icons, social images, and illustrations are original work created for PaperLoop and licensed under the project's MIT License. The wordmark and the text in the images are Space Grotesk, Inter, and JetBrains Mono glyphs converted to outlines. The OFL permits this, because the license does not apply to documents and artwork created with the fonts. "PaperLoop" is a working name and has not been cleared as a trademark.
 - **Icons**: Lucide is under the ISC license. List the version here when it is added.
 - **Images and illustrations**: list the source, author, license, and any generation tool used for every asset that the project did not create from scratch. Generated images are never presented as real product screenshots.
 - **New dependencies**: add a row to the table above in the same commit that adds the dependency.

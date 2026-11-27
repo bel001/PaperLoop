@@ -12,6 +12,12 @@ body {
   padding: var(--pl-space-5);
 }
 
+.placeholder__logo {
+  display: block;
+  height: 3.5rem;
+  width: auto;
+}
+
 .placeholder__phase {
   color: var(--pl-color-primary-text);
   font-family: var(--pl-font-mono);

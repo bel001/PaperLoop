@@ -1,11 +1,9 @@
 ---
 // Placeholder page. It verifies the Astro + Tailwind + @paperloop/brand pipeline.
 // The real, bilingual landing page is built in Phase 02.
-import '@paperloop/brand/fonts.css';
-import '@paperloop/brand/tokens.css';
-import '@paperloop/brand/base.css';
-import '../styles/global.css';
 import { PRODUCT_NAME, TAGLINES } from '@paperloop/brand/identity';
+import logo from '@paperloop/brand/logo/paperloop-logo.svg?raw';
+import BrandHead from '../components/BrandHead.astro';
 ---
 
 <!doctype html>
@@ -15,12 +13,16 @@ import { PRODUCT_NAME, TAGLINES } from '@paperloop/brand/identity';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={`${PRODUCT_NAME}: ${TAGLINES.en.brand}`} />
     <title>{PRODUCT_NAME}</title>
+    <BrandHead />
   </head>
   <body class="bg-bg text-text">
     <main class="grid min-h-screen place-items-center p-6">
       <div class="max-w-xl">
         <p class="font-mono text-sm text-primary-text">Placeholder</p>
-        <h1 class="mt-2 text-5xl">{PRODUCT_NAME}</h1>
+        <h1 class="mt-2 text-5xl">
+          <span class="block h-14 w-auto [&>svg]:h-full [&>svg]:w-auto" set:html={logo} />
+          <span class="sr-only">{PRODUCT_NAME}</span>
+        </h1>
         <p class="mt-4 text-lg">{TAGLINES.en.brand}</p>
       </div>
     </main>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!--
+    PaperLoop symbol, small-size variant (16-24 px). EDITABLE SOURCE.
+    Same sheet and fold as the primary symbol, with the graph reduced to one
+    revision line and one branch: thicker strokes (7) and larger nodes so the
+    fork stays visible at 16 px. The yellow node is the paper change.
+  -->
+  <style>
+    .sheet { fill: var(--pl-logo-sheet, #254CFF); }
+    .fold { fill: var(--pl-logo-fold, #FFD84D); }
+    .edge { fill: none; stroke: var(--pl-logo-line, #F8FAFF); stroke-width: 7; stroke-linecap: round; }
+    .commit { fill: var(--pl-logo-line, #F8FAFF); }
+    .change { fill: var(--pl-logo-change, #FFD84D); stroke: var(--pl-logo-line, #F8FAFF); stroke-width: 4; }
+  </style>
+  <path class="sheet" d="M14 6H36L52 22V54A4 4 0 0 1 48 58H14A4 4 0 0 1 10 54V10A4 4 0 0 1 14 6Z"/>
+  <path class="fold" d="M36 6V18A4 4 0 0 0 40 22H52Z"/>
+  <path class="edge" d="M22 18V47"/>
+  <path class="edge" d="M22 44C22 34 38 38 38 30"/>
+  <circle class="commit" cx="22" cy="47" r="6"/>
+  <circle class="change" cx="38" cy="30" r="7.5"/>
+</svg>

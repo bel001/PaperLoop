@@ -1,0 +1,11 @@
+---
+// Shared <head> brand links: fonts, tokens, base styles, and icons.
+// Icon files are served from @paperloop/brand by paperloopBrandIcons().
+import '@paperloop/brand/fonts.css';
+import '@paperloop/brand/tokens.css';
+import '@paperloop/brand/base.css';
+import '../styles/global.css';
+import { BRAND_ICON_LINKS } from '@paperloop/brand/vite';
+---
+
+{BRAND_ICON_LINKS.map((link) => <link {...link} />)}

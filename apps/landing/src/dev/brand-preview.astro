@@ -1,0 +1,323 @@
+---
+// Dev-only brand review board (injected by astro.config.mjs in `astro dev` only).
+// Shows the APPROVED Paper Branch logo family straight from @paperloop/brand.
+import { evaluateContrast } from '@paperloop/brand/contrast';
+import { PRODUCT_NAME, TAGLINES } from '@paperloop/brand/identity';
+import tokensCss from '@paperloop/brand/tokens.css?raw';
+import logo from '@paperloop/brand/logo/paperloop-logo.svg?raw';
+import logoDark from '@paperloop/brand/logo/paperloop-horizontal-dark.svg?raw';
+import logoBlack from '@paperloop/brand/logo/paperloop-horizontal-black.svg?raw';
+import logoWhite from '@paperloop/brand/logo/paperloop-horizontal-white.svg?raw';
+import vLight from '@paperloop/brand/logo/paperloop-vertical-light.svg?raw';
+import vDark from '@paperloop/brand/logo/paperloop-vertical-dark.svg?raw';
+import symbol from '@paperloop/brand/logo/paperloop-symbol.svg?raw';
+import symbolBlack from '@paperloop/brand/logo/paperloop-symbol-black.svg?raw';
+import symbolWhite from '@paperloop/brand/logo/paperloop-symbol-white.svg?raw';
+import small from '@paperloop/brand/logo/paperloop-symbol-small.svg?raw';
+import smallBlack from '@paperloop/brand/logo/paperloop-symbol-small-black.svg?raw';
+import printLogo from '@paperloop/brand/logo/paperloop-print.svg?raw';
+import icon512 from '@paperloop/brand/icons/icon-512.png?url';
+import maskable from '@paperloop/brand/icons/maskable-icon-512.png?url';
+import appleTouch from '@paperloop/brand/icons/apple-touch-icon.png?url';
+import fav16 from '@paperloop/brand/icons/favicon-16x16.png?url';
+import fav32 from '@paperloop/brand/icons/favicon-32x32.png?url';
+import ogEn from '@paperloop/brand/social/og-en-1200x630.png?url';
+import ogEs from '@paperloop/brand/social/og-es-1200x630.png?url';
+import ghPreview from '@paperloop/brand/social/github-social-preview-1280x640.png?url';
+import BrandHead from '../components/BrandHead.astro';
+
+const contrast = evaluateContrast(tokensCss);
+const failures = contrast.filter((r) => !r.passes).length;
+const sizes = [16, 24, 32, 48, 64] as const;
+/** 16–24 px use the small-size symbol; 32 px and up use the primary symbol. */
+const symbolFor = (size: number, mono = false) => (size <= 24 ? (mono ? smallBlack : small) : mono ? symbolBlack : symbol);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{PRODUCT_NAME} brand preview</title>
+    <BrandHead />
+  </head>
+  <body class="bg-bg text-text">
+    <header class="banner">
+      <p class="eyebrow">Phase 01 · dev-only review board</p>
+      <h1>{PRODUCT_NAME} brand</h1>
+      <p class="lede">
+        <strong>Approved:</strong> Concept A, Paper Branch (production family). "{PRODUCT_NAME}" is a working name and has
+        not been cleared as a trademark.
+      </p>
+    </header>
+
+    <main>
+      <section aria-labelledby="lockups" data-section="lockups">
+        <h2 id="lockups">Logo lockups</h2>
+        <div class="grid grid--2">
+          <figure class="tile" data-theme="light"><div class="art art--h" set:html={logo} /><figcaption>Primary · light background</figcaption></figure>
+          <figure class="tile" data-theme="dark"><div class="art art--h" set:html={logoDark} /><figcaption>Dark background</figcaption></figure>
+          <figure class="tile" data-theme="light"><div class="art art--h" set:html={logoBlack} /><figcaption>Monochrome black</figcaption></figure>
+          <figure class="tile" data-theme="dark"><div class="art art--h" set:html={logoWhite} /><figcaption>Monochrome white</figcaption></figure>
+        </div>
+        <div class="grid grid--4">
+          <figure class="tile" data-theme="light"><div class="art art--v" set:html={vLight} /><figcaption>Vertical · light</figcaption></figure>
+          <figure class="tile" data-theme="dark"><div class="art art--v" set:html={vDark} /><figcaption>Vertical · dark</figcaption></figure>
+          <figure class="tile" data-theme="light"><div class="art art--sym" set:html={symbol} /><figcaption>Symbol</figcaption></figure>
+          <figure class="tile" data-theme="dark"><div class="art art--sym" set:html={symbolWhite} /><figcaption>Symbol · white</figcaption></figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="sizes" data-section="sizes">
+        <h2 id="sizes">Small sizes</h2>
+        <div class="grid grid--2">
+          {
+            (['light', 'dark'] as const).map((theme) => (
+              <figure class="tile" data-theme={theme}>
+                <div class="sizes">
+                  {sizes.map((size) => (
+                    <div class="sized" data-size={size} style={`width:${(size * 42) / 52}px;height:${size}px`} set:html={symbolFor(size)} />
+                  ))}
+                </div>
+                <figcaption>16 · 24 px small variant, 32 · 48 · 64 px primary ({theme})</figcaption>
+              </figure>
+            ))
+          }
+          <figure class="tile" data-theme="light">
+            <div class="sizes">
+              {sizes.map((size) => (
+                <div class="sized" style={`width:${(size * 42) / 52}px;height:${size}px`} set:html={symbolFor(size, true)} />
+              ))}
+            </div>
+            <figcaption>Monochrome black at small sizes</figcaption>
+          </figure>
+          <figure class="tile" data-theme="light">
+            <div class="sizes">
+              <img src={fav16} width="16" height="16" alt="favicon 16 px" />
+              <img src={fav32} width="32" height="32" alt="favicon 32 px" />
+              <img src="/favicon.ico" width="48" height="48" alt="favicon.ico 48 px" />
+            </div>
+            <figcaption>Favicon PNGs and favicon.ico (served from @paperloop/brand)</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="icons" data-section="icons">
+        <h2 id="icons">App icons</h2>
+        <div class="grid grid--4">
+          <figure class="tile" data-theme="light"><img class="icon" src={icon512} width="128" height="128" alt="icon-512" /><figcaption>icon-192 / icon-512 (transparent)</figcaption></figure>
+          <figure class="tile" data-theme="light"><img class="icon icon--rounded" src={appleTouch} width="128" height="128" alt="apple-touch-icon" /><figcaption>apple-touch-icon 180 px</figcaption></figure>
+          <figure class="tile" data-theme="light">
+            <div class="maskable"><img src={maskable} width="160" height="160" alt="maskable icon" /><span class="safe" /></div>
+            <figcaption>Maskable · circle mask with 80% safe zone</figcaption>
+          </figure>
+          <figure class="tile" data-theme="light">
+            <img class="icon" src={maskable} width="128" height="128" alt="maskable icon unmasked" style="border-radius:22%" />
+            <figcaption>Maskable · squircle mask</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="print" data-section="print">
+        <h2 id="print">Printed document header</h2>
+        <figure class="tile print" data-theme="light">
+          <div class="print-header">
+            <div class="print-logo" set:html={printLogo} />
+            <span class="print-meta">DOC 7F3A · REV 12 · Inventario / Inventory</span>
+          </div>
+          <figcaption>Pure black print logo (8 mm high) and JetBrains Mono identifiers</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="social" data-section="social">
+        <h2 id="social">Social images</h2>
+        <div class="grid grid--3">
+          <figure class="tile" data-theme="light"><img class="social" src={ogEn} width="1200" height="630" alt="Open Graph English" /><figcaption>Open Graph · EN · 1200×630</figcaption></figure>
+          <figure class="tile" data-theme="light"><img class="social" src={ogEs} width="1200" height="630" alt="Open Graph español" /><figcaption>Open Graph · ES · 1200×630</figcaption></figure>
+          <figure class="tile" data-theme="light"><img class="social" src={ghPreview} width="1280" height="640" alt="GitHub social preview" /><figcaption>GitHub social preview · 1280×640</figcaption></figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="type" data-section="type">
+        <h2 id="type">Typography</h2>
+        <div class="grid grid--2">
+          <div class="tile" data-theme="light">
+            <p class="specimen-display">{TAGLINES.en.brand}</p>
+            <p class="specimen-display">{TAGLINES.es.brand}</p>
+            <p>{TAGLINES.en.marketing}</p>
+            <p>{TAGLINES.es.marketing}</p>
+            <p>¿Conflicto de conciliación? Año, niño, pingüino, acción, ÁÉÍÓÚÑÜ ¡Listo!</p>
+          </div>
+          <div class="tile" data-theme="dark">
+            <p class="specimen-display">Space Grotesk 700</p>
+            <p>Inter 400 / <strong>600</strong>: Historial de auditoría, Espacio de trabajo, Revisión.</p>
+            <p class="specimen-mono">JetBrains Mono: merge(base=v1, a=+7, b=+6) → conflict</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="contrast" data-section="contrast">
+        <h2 id="contrast">Contrast checks (WCAG 2.2 AA)</h2>
+        <p data-contrast-summary>{contrast.length - failures} of {contrast.length} pairs pass. Failures: {failures}.</p>
+      </section>
+    </main>
+
+    <style is:global>
+      .art svg,
+      .sized svg {
+        display: block;
+        height: 100%;
+        width: auto;
+      }
+    </style>
+
+    <style>
+      .banner,
+      main {
+        margin-inline: auto;
+        max-width: 72rem;
+        padding: var(--pl-space-5);
+      }
+      .eyebrow {
+        color: var(--pl-color-primary-text);
+        font-family: var(--pl-font-mono);
+        font-size: var(--pl-text-sm);
+      }
+      h1 {
+        font-size: var(--pl-text-4xl);
+        margin-block: var(--pl-space-2);
+      }
+      section {
+        border-top: var(--pl-border-width-strong) solid var(--pl-color-text);
+        margin-block: var(--pl-space-7);
+        padding-top: var(--pl-space-5);
+      }
+      h2 {
+        font-size: var(--pl-text-2xl);
+        margin-block: 0 var(--pl-space-4);
+      }
+      .grid {
+        display: grid;
+        gap: var(--pl-space-4);
+        margin-top: var(--pl-space-4);
+      }
+      .grid--2 {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+      }
+      .grid--3 {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+      }
+      .grid--4 {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      }
+      .tile {
+        background: var(--pl-color-bg);
+        border: var(--pl-border-width) solid var(--pl-color-border);
+        border-radius: var(--pl-radius-md);
+        color: var(--pl-color-text);
+        margin: 0;
+        min-width: 0;
+        padding: var(--pl-space-5);
+      }
+      figcaption {
+        color: var(--pl-color-text-muted);
+        font-size: var(--pl-text-sm);
+        margin-top: var(--pl-space-3);
+      }
+      .art--h {
+        height: 3.5rem;
+        max-width: 100%;
+      }
+      .art--h :global(svg) {
+        max-width: 100%;
+      }
+      .art--v {
+        height: 9rem;
+        margin-inline: auto;
+        width: max-content;
+      }
+      .art--sym {
+        height: 8rem;
+        margin-inline: auto;
+        width: max-content;
+      }
+      .sizes {
+        align-items: flex-end;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--pl-space-4);
+      }
+      .icon {
+        display: block;
+        height: 8rem;
+        margin-inline: auto;
+        width: 8rem;
+      }
+      .icon--rounded {
+        border-radius: 22%;
+      }
+      .maskable {
+        border-radius: 50%;
+        height: 10rem;
+        margin-inline: auto;
+        overflow: hidden;
+        position: relative;
+        width: 10rem;
+      }
+      .maskable img {
+        display: block;
+        height: 100%;
+        width: 100%;
+      }
+      .safe {
+        border: 1px dashed var(--pl-ink-500);
+        border-radius: 50%;
+        inset: 10%;
+        position: absolute;
+      }
+      .print {
+        background: var(--pl-white);
+      }
+      .print-header {
+        align-items: center;
+        border-bottom: 1px solid var(--pl-deep-ink);
+        color: var(--pl-deep-ink);
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--pl-space-3);
+        padding-bottom: var(--pl-space-2);
+      }
+      .print-logo {
+        height: 8mm;
+      }
+      .print-logo :global(svg) {
+        display: block;
+        height: 100%;
+        width: auto;
+      }
+      .print-meta {
+        font-family: var(--pl-font-mono);
+        font-size: var(--pl-text-sm);
+        margin-left: auto;
+      }
+      .social {
+        border-radius: var(--pl-radius-sm);
+        display: block;
+        height: auto;
+        width: 100%;
+      }
+      .specimen-display {
+        font-family: var(--pl-font-display);
+        font-size: var(--pl-text-3xl);
+        font-weight: var(--pl-font-weight-bold);
+        letter-spacing: var(--pl-tracking-display);
+        line-height: var(--pl-leading-tight);
+        margin-block: 0 var(--pl-space-3);
+      }
+      .specimen-mono {
+        font-family: var(--pl-font-mono);
+      }
+    </style>
+  </body>
+</html>

@@ -2,7 +2,7 @@
   "name": "@paperloop/brand",
   "version": "0.0.0",
   "private": true,
-  "description": "PaperLoop Electric Ink design tokens, fonts, and brand assets.",
+  "description": "PaperLoop Electric Ink design tokens, fonts, logo family, and icons.",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -11,18 +11,34 @@
     "./base.css": "./src/base.css",
     "./tailwind.css": "./src/tailwind.css",
     "./contrast": "./src/contrast.ts",
-    "./identity": "./src/identity.ts"
+    "./identity": "./src/identity.ts",
+    "./vite": {
+      "types": "./src/vite-plugin.d.mts",
+      "default": "./src/vite-plugin.mjs"
+    },
+    "./logo/*": "./logo/*",
+    "./icons/*": "./icons/*",
+    "./social/*": "./social/*"
   },
   "files": [
     "src",
-    "fonts"
+    "fonts",
+    "logo",
+    "icons",
+    "social"
   ],
   "scripts": {
-    "test": "node --test src/contrast.test.ts src/identity.test.ts",
+    "build:assets": "node scripts/build-assets.mjs",
+    "test": "node --test src/contrast.test.ts src/identity.test.ts src/assets.test.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/space-grotesk": "5.3.0",
     "@types/node": "24.19.4",
+    "opentype.js": "2.0.0",
+    "sharp": "0.35.5",
     "typescript": "catalog:"
   }
 }

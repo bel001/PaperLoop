@@ -1,6 +1,6 @@
 # @paperloop/brand
 
-Electric Ink design tokens and self-hosted fonts shared by `apps/landing` and `apps/web`. The package has no runtime dependencies and no build step.
+Electric Ink design tokens, self-hosted fonts, the approved logo family, and icons shared by `apps/landing` and `apps/web`. The package has no runtime dependencies and no build step.
 
 ## Usage
 
@@ -71,6 +71,41 @@ To rename, change:
 1. `src/identity.ts`.
 2. The static `<title>` in `apps/web/index.html`, which cannot import TypeScript.
 3. Documentation and the brand guidelines.
-4. The logo wordmark, once production assets exist.
+4. The logo wordmark: re-run `build:assets` (the wordmark is generated from `PRODUCT_NAME`).
 
 Internal package names (`@paperloop/*`), the `--pl-` CSS prefix, and the `paperloop.locale` storage key are technical identifiers. They can stay unchanged after a rename.
+
+## Logo family (approved: Paper Branch)
+
+| Folder | Content |
+| --- | --- |
+| `logo/source/` | **Editable** symbol sources (primary and small-size). Edit these, never the generated files. |
+| `logo/` | Generated horizontal, vertical, symbol, small symbol, wordmark, and print SVGs in color, dark, black, and white. All text is outlined. |
+| `icons/` | `favicon.svg`, `favicon.ico` (16/32/48), `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `maskable-icon-512.png` |
+| `social/` | Open Graph EN and ES (1200×630), GitHub social preview (1280×640) |
+
+Regenerate everything after editing a source or `src/identity.ts`:
+
+```sh
+corepack pnpm --filter @paperloop/brand build:assets
+corepack pnpm --filter @paperloop/brand test   # checks sizes, ICO, self-contained SVGs
+```
+
+The generator uses `sharp`, `opentype.js`, and static `@fontsource/*` fonts as **devDependencies**. None is shipped to users.
+
+### Using the logo in apps
+
+```ts
+import logoUrl from '@paperloop/brand/logo/paperloop-logo.svg?url'; // <img src>
+import logoSvg from '@paperloop/brand/logo/paperloop-logo.svg?raw'; // inline (Astro set:html)
+```
+
+### Favicons and app icons
+
+```ts
+// vite.config.ts (or astro.config.mjs → vite.plugins)
+import { paperloopBrandIcons } from '@paperloop/brand/vite';
+plugins: [paperloopBrandIcons()];
+```
+
+The plugin serves `/favicon.ico` and the other icons in dev and copies them to the `dist/` root at build time, so apps keep no icon copies. Add the links in `<head>`: `BRAND_ICON_LINKS` from the same module (Astro), or the three static tags in `apps/web/index.html`. The web manifest that references `icon-192`, `icon-512`, and the maskable icon is added in Phase 06.

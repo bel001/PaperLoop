@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!--
+    PaperLoop symbol, Concept A "Paper Branch" (approved). EDITABLE SOURCE.
+    Grid: 64 x 64. Sheet: x 10-52, y 6-58 (42 x 52), corner radius 4, fold 14.
+    Graph: the revision line at x 22 runs past both ends (history continues), with two commits; a branch lane at x 40
+    leaves the first commit, runs parallel to it, carries the paper change (yellow node), and merges
+    into the last commit. Strokes 5, commits r 6, change node r 6.
+    Colors are role variables with Electric Ink fallbacks; production files are
+    generated from this file by scripts/build-assets.mjs.
+  -->
+  <style>
+    .sheet { fill: var(--pl-logo-sheet, #254CFF); }
+    .fold { fill: var(--pl-logo-fold, #FFD84D); }
+    .edge { fill: none; stroke: var(--pl-logo-line, #F8FAFF); stroke-width: 5; stroke-linecap: round; }
+    .commit { fill: var(--pl-logo-line, #F8FAFF); }
+    .change { fill: var(--pl-logo-change, #FFD84D); stroke: var(--pl-logo-line, #F8FAFF); stroke-width: 3; }
+  </style>
+  <path class="sheet" d="M14 6H38L52 20V54A4 4 0 0 1 48 58H14A4 4 0 0 1 10 54V10A4 4 0 0 1 14 6Z"/>
+  <path class="fold" d="M38 6V16A4 4 0 0 0 42 20H52Z"/>
+  <path class="edge" d="M22 11V53"/>
+  <path class="edge" d="M22 18C22 24 40 21 40 28V36C40 43 22 40 22 46"/>
+  <circle class="commit" cx="22" cy="18" r="6"/>
+  <circle class="commit" cx="22" cy="46" r="6"/>
+  <circle class="change" cx="40" cy="32" r="6"/>
+</svg>
