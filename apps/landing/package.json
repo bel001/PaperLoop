@@ -12,6 +12,7 @@
     "typecheck": "astro check"
   },
   "dependencies": {
+    "@paperloop/brand": "workspace:*",
     "astro": "7.4.13"
   },
   "devDependencies": {

@@ -20,6 +20,18 @@ PaperLoop's own code is licensed under the [MIT License](LICENSE). It uses the t
 | [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped) | 24.19.4 | MIT | `apps/web` (dev) | No |
 | [pnpm](https://github.com/pnpm/pnpm) | 12.23.0 | MIT | package manager (via Corepack) | No |
 
+## Fonts (Phase 01, bundled in both apps)
+
+The font files are included in `packages/brand/fonts/` and shipped in both apps' built output. Each family is licensed under the **SIL Open Font License 1.1**. The license text, with the copyright notice, is distributed next to the files, as the OFL requires. None of the families declares a Reserved Font Name. The files are unmodified Latin-subset variable WOFF2 builds of the Google Fonts versions, obtained from Fontsource 5.3.0 (`@fontsource-variable/*`, OFL-1.1). The license texts are copied from `github.com/google/fonts`.
+
+| Family | File | Copyright | License file |
+| --- | --- | --- | --- |
+| Space Grotesk | `space-grotesk-latin-wght-normal.woff2` | Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) | `packages/brand/fonts/space-grotesk-OFL.txt` |
+| Inter | `inter-latin-wght-normal.woff2` | Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter) | `packages/brand/fonts/inter-OFL.txt` |
+| JetBrains Mono | `jetbrains-mono-latin-wght-normal.woff2` | Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) | `packages/brand/fonts/jetbrains-mono-OFL.txt` |
+
+Obligations: the fonts may not be sold by themselves, and any redistribution must keep the copyright notice and the license.
+
 ## Transitive dependencies
 
 `corepack pnpm licenses list -r` on 2026-11-27 reported 277 installed packages under these licenses: MIT (238), ISC (13), BSD-2-Clause (8), Apache-2.0 (5), BSD-3-Clause (4), BlueOak-1.0.0 (4), MPL-2.0 (2), Apache-2.0 AND LGPL-3.0-or-later (1), CC0-1.0 (1), 0BSD (1).
@@ -38,7 +50,7 @@ To regenerate the full list: `corepack pnpm licenses list -r`.
 
 ## Future assets: attribution rules
 
-- **Fonts** (Phase 01): Space Grotesk, Inter, and JetBrains Mono are licensed under the SIL Open Font License 1.1. Include each font's `OFL.txt` next to the self-hosted files, and list them here.
+- **Fonts**: list any new font file in the table above, with its license file next to it.
 - **Icons**: Lucide is under the ISC license. List the version here when it is added.
 - **Images and illustrations**: list the source, author, license, and any generation tool used for every asset that the project did not create from scratch. Generated images are never presented as real product screenshots.
 - **New dependencies**: add a row to the table above in the same commit that adds the dependency.

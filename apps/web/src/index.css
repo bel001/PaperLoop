@@ -1,16 +1,4 @@
-/*
- * Placeholder Electric Ink tokens copied from .kiro/steering/brand.md.
- * Phase 01 replaces them with tokens from packages/brand.
- */
-:root {
-  --color-electric-blue: #254cff;
-  --color-deep-ink: #101828;
-  --color-cloud-white: #f8faff;
-
-  color: var(--color-deep-ink);
-  background-color: var(--color-cloud-white);
-  font-family: system-ui, sans-serif;
-}
+/* Brand tokens, fonts, and base styles come from @paperloop/brand (see main.tsx). */
 
 body {
   margin: 0;
@@ -19,12 +7,13 @@ body {
 .placeholder {
   display: grid;
   min-height: 100vh;
+  min-height: 100dvh;
   place-content: center;
-  padding: 1.5rem;
+  padding: var(--pl-space-5);
 }
 
 .placeholder__phase {
-  color: var(--color-electric-blue);
-  font-family: ui-monospace, monospace;
-  font-size: 0.875rem;
+  color: var(--pl-color-primary-text);
+  font-family: var(--pl-font-mono);
+  font-size: var(--pl-text-sm);
 }

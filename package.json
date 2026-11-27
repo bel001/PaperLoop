@@ -18,6 +18,7 @@
     "preview:web": "node scripts/pnpm.mjs --filter @paperloop/web run preview",
     "build": "node scripts/pnpm.mjs --recursive run build",
     "typecheck": "node scripts/pnpm.mjs --recursive run typecheck",
-    "validate": "node scripts/pnpm.mjs run typecheck && node scripts/pnpm.mjs run build"
+    "test": "node scripts/pnpm.mjs --recursive run test",
+    "validate": "node scripts/pnpm.mjs run typecheck && node scripts/pnpm.mjs run test && node scripts/pnpm.mjs run build"
   }
 }

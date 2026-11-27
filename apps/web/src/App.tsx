@@ -1,11 +1,13 @@
-// Phase 00 placeholder. It only verifies the React + Vite pipeline.
+// Placeholder page. It verifies the React + Vite + @paperloop/brand pipeline.
 // The inventory workspace and the translation layer are built in Phase 03.
+import { PRODUCT_NAME, TAGLINES } from '@paperloop/brand/identity';
+
 export function App() {
   return (
     <main className="placeholder">
-      <p className="placeholder__phase">Phase 00 placeholder</p>
-      <h1>PaperLoop</h1>
-      <p>Git for the physical world.</p>
+      <p className="placeholder__phase">Placeholder</p>
+      <h1>{PRODUCT_NAME}</h1>
+      <p>{TAGLINES.en.brand}</p>
     </main>
   );
 }

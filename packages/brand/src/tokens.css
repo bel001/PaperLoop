@@ -1,0 +1,191 @@
+/*
+ * PaperLoop Electric Ink design tokens.
+ *
+ * Single source of truth for colors, typography, spacing, radius, shadows,
+ * and motion. Semantic colors use light-dark(), so one declaration covers
+ * both themes. The theme follows the OS unless [data-theme] is set on an
+ * ancestor (usually <html>). Contrast is verified by `pnpm --filter
+ * @paperloop/brand test` (see src/contrast.ts).
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---- Primitive palette: the five approved Electric Ink colors ---- */
+  --pl-electric-blue: #254cff;
+  --pl-tangerine: #ff6b35;
+  --pl-sun-yellow: #ffd84d;
+  --pl-deep-ink: #101828;
+  --pl-cloud-white: #f8faff;
+
+  /* ---- Derived tones (used only through semantic tokens) ---- */
+  --pl-white: #ffffff;
+  --pl-blue-700: #1a3ad6;
+  --pl-blue-300: #8ea2ff;
+  --pl-blue-200: #b8c5ff;
+  --pl-blue-100: #e6ebff;
+  --pl-blue-900: #17246b;
+  --pl-tangerine-700: #b03a0a;
+  --pl-tangerine-300: #ff8f66;
+  --pl-tangerine-100: #ffede4;
+  --pl-tangerine-900: #3a1a0d;
+  --pl-yellow-800: #7a4e00;
+  --pl-yellow-100: #fff4cc;
+  --pl-yellow-900: #352b08;
+  --pl-green-700: #137a42;
+  --pl-green-300: #5bd68e;
+  --pl-green-100: #e4f6ea;
+  --pl-green-900: #0e2d1e;
+  --pl-red-700: #c01b30;
+  --pl-red-300: #ff8a96;
+  --pl-red-100: #fde8eb;
+  --pl-red-900: #3b121a;
+  --pl-ink-950: #0b111d;
+  --pl-ink-850: #182236;
+  --pl-ink-800: #2c3850;
+  --pl-ink-600: #475467;
+  --pl-ink-500: #667085;
+  --pl-ink-400: #7e8aa3;
+  --pl-ink-300: #a9b4c8;
+  --pl-ink-200: #d0d5dd;
+  --pl-cloud-100: #eef2fa;
+
+  /* ---- Semantic colors: light-dark(light value, dark value) ---- */
+  --pl-color-bg: light-dark(var(--pl-cloud-white), var(--pl-deep-ink));
+  --pl-color-surface: light-dark(var(--pl-white), var(--pl-ink-850));
+  --pl-color-surface-sunken: light-dark(var(--pl-cloud-100), var(--pl-ink-950));
+  --pl-color-text: light-dark(var(--pl-deep-ink), var(--pl-cloud-white));
+  --pl-color-text-muted: light-dark(var(--pl-ink-600), var(--pl-ink-300));
+  --pl-color-text-inverse: light-dark(var(--pl-cloud-white), var(--pl-deep-ink));
+  --pl-color-border: light-dark(var(--pl-ink-200), var(--pl-ink-800));
+  --pl-color-border-strong: light-dark(var(--pl-ink-500), var(--pl-ink-400));
+  --pl-color-focus: light-dark(var(--pl-electric-blue), var(--pl-sun-yellow));
+
+  /* Primary action. Dark theme uses a lighter blue with ink text because
+     Electric Blue on dark surfaces falls below the 3:1 boundary contrast. */
+  --pl-color-primary: light-dark(var(--pl-electric-blue), var(--pl-blue-300));
+  --pl-color-primary-hover: light-dark(var(--pl-blue-700), var(--pl-blue-200));
+  --pl-color-on-primary: light-dark(var(--pl-cloud-white), var(--pl-deep-ink));
+  /* Primary as text, links, and icons on bg/surface. */
+  --pl-color-primary-text: light-dark(var(--pl-electric-blue), var(--pl-blue-300));
+
+  /* Secondary action: outlined, no fill. */
+  --pl-color-secondary-text: var(--pl-color-text);
+  --pl-color-secondary-border: var(--pl-color-border-strong);
+  --pl-color-secondary-hover: var(--pl-color-surface-sunken);
+
+  /* Brand accents as surfaces. Always use the matching on-* text. */
+  --pl-color-accent: var(--pl-tangerine);
+  --pl-color-on-accent: var(--pl-deep-ink);
+  --pl-color-highlight: var(--pl-sun-yellow);
+  --pl-color-on-highlight: var(--pl-deep-ink);
+
+  /* Status: fg = text and icons, bg = subtle surface. */
+  --pl-color-success: light-dark(var(--pl-green-700), var(--pl-green-300));
+  --pl-color-success-bg: light-dark(var(--pl-green-100), var(--pl-green-900));
+  --pl-color-warning: light-dark(var(--pl-yellow-800), var(--pl-sun-yellow));
+  --pl-color-warning-bg: light-dark(var(--pl-yellow-100), var(--pl-yellow-900));
+  --pl-color-error: light-dark(var(--pl-red-700), var(--pl-red-300));
+  --pl-color-error-bg: light-dark(var(--pl-red-100), var(--pl-red-900));
+
+  /* Merge conflict: Tangerine family, always paired with an icon and label. */
+  --pl-color-conflict: light-dark(var(--pl-tangerine-700), var(--pl-tangerine-300));
+  --pl-color-conflict-bg: light-dark(var(--pl-tangerine-100), var(--pl-tangerine-900));
+  --pl-color-conflict-solid: var(--pl-tangerine);
+  --pl-color-on-conflict-solid: var(--pl-deep-ink);
+
+  /* Version graph: physical branches (paper) vs digital revisions. */
+  --pl-color-physical: light-dark(var(--pl-tangerine-700), var(--pl-tangerine-300));
+  --pl-color-physical-bg: light-dark(var(--pl-tangerine-100), var(--pl-tangerine-900));
+  --pl-color-digital: light-dark(var(--pl-electric-blue), var(--pl-blue-300));
+  --pl-color-digital-bg: light-dark(var(--pl-blue-100), var(--pl-blue-900));
+
+  /* ---- Typography ---- */
+  --pl-font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --pl-font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --pl-font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+
+  --pl-font-weight-regular: 400;
+  --pl-font-weight-medium: 500;
+  --pl-font-weight-semibold: 600;
+  --pl-font-weight-bold: 700;
+
+  /* Fluid type scale (320px → 1280px viewport). Minimum body size 1rem. */
+  --pl-text-xs: 0.75rem;
+  --pl-text-sm: 0.875rem;
+  --pl-text-base: 1rem;
+  --pl-text-lg: clamp(1.125rem, 1.08rem + 0.21vw, 1.25rem);
+  --pl-text-xl: clamp(1.25rem, 1.17rem + 0.42vw, 1.5rem);
+  --pl-text-2xl: clamp(1.5rem, 1.33rem + 0.83vw, 2rem);
+  --pl-text-3xl: clamp(1.875rem, 1.54rem + 1.67vw, 2.875rem);
+  --pl-text-4xl: clamp(2.25rem, 1.67rem + 2.92vw, 4rem);
+  --pl-text-5xl: clamp(2.75rem, 1.83rem + 4.58vw, 5.5rem);
+
+  --pl-leading-tight: 1.1;
+  --pl-leading-snug: 1.3;
+  --pl-leading-normal: 1.55;
+  --pl-tracking-display: -0.02em;
+
+  /* ---- Spacing (4px base) ---- */
+  --pl-space-0: 0;
+  --pl-space-1: 0.25rem;
+  --pl-space-2: 0.5rem;
+  --pl-space-3: 0.75rem;
+  --pl-space-4: 1rem;
+  --pl-space-5: 1.5rem;
+  --pl-space-6: 2rem;
+  --pl-space-7: 3rem;
+  --pl-space-8: 4rem;
+  --pl-space-9: 6rem;
+
+  /* Minimum touch target (WCAG 2.5.8 requires 24px; we use 44px). */
+  --pl-touch-target: 2.75rem;
+
+  /* ---- Radius ---- */
+  --pl-radius-sm: 4px;
+  --pl-radius-md: 8px;
+  --pl-radius-lg: 14px;
+  --pl-radius-pill: 999px;
+
+  /* ---- Borders and focus ---- */
+  --pl-border-width: 1px;
+  --pl-border-width-strong: 2px;
+  --pl-focus-width: 3px;
+  --pl-focus-offset: 2px;
+
+  /* ---- Shadows: paper layers, not glass ---- */
+  --pl-shadow-paper: 0 1px 2px rgb(16 24 40 / 0.08), 0 6px 16px -8px rgb(16 24 40 / 0.18);
+  --pl-shadow-lifted: 0 2px 4px rgb(16 24 40 / 0.08), 0 16px 32px -12px rgb(16 24 40 / 0.28);
+  --pl-shadow-offset: 4px 4px 0 var(--pl-color-text);
+
+  /* ---- Motion ---- */
+  --pl-duration-fast: 120ms;
+  --pl-duration-base: 200ms;
+  --pl-duration-slow: 320ms;
+  --pl-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --pl-ease-emphasized: cubic-bezier(0.3, 0, 0, 1.3);
+}
+
+/* Explicit theme override, e.g. <html data-theme="dark">. */
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --pl-duration-fast: 0ms;
+    --pl-duration-base: 0ms;
+    --pl-duration-slow: 0ms;
+  }
+}
+
+/* Printed documents always use the light palette. */
+@media print {
+  :root {
+    color-scheme: light;
+  }
+}

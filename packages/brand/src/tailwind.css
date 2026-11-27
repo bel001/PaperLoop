@@ -1,0 +1,59 @@
+/*
+ * Tailwind CSS v4 theme adapter. It maps Tailwind utilities to the brand
+ * custom properties in tokens.css, so values are never duplicated.
+ * Usage (after `@import 'tailwindcss';`): @import '@paperloop/brand/tailwind.css';
+ * tokens.css must also be loaded on the page.
+ */
+
+@theme inline {
+  /* Remove Tailwind's default palette so only brand colors are available. */
+  --color-*: initial;
+
+  --color-electric-blue: var(--pl-electric-blue);
+  --color-tangerine: var(--pl-tangerine);
+  --color-sun-yellow: var(--pl-sun-yellow);
+  --color-deep-ink: var(--pl-deep-ink);
+  --color-cloud-white: var(--pl-cloud-white);
+
+  --color-bg: var(--pl-color-bg);
+  --color-surface: var(--pl-color-surface);
+  --color-surface-sunken: var(--pl-color-surface-sunken);
+  --color-text: var(--pl-color-text);
+  --color-text-muted: var(--pl-color-text-muted);
+  --color-text-inverse: var(--pl-color-text-inverse);
+  --color-border: var(--pl-color-border);
+  --color-border-strong: var(--pl-color-border-strong);
+  --color-focus: var(--pl-color-focus);
+  --color-primary: var(--pl-color-primary);
+  --color-primary-hover: var(--pl-color-primary-hover);
+  --color-on-primary: var(--pl-color-on-primary);
+  --color-primary-text: var(--pl-color-primary-text);
+  --color-accent: var(--pl-color-accent);
+  --color-on-accent: var(--pl-color-on-accent);
+  --color-highlight: var(--pl-color-highlight);
+  --color-on-highlight: var(--pl-color-on-highlight);
+  --color-success: var(--pl-color-success);
+  --color-success-bg: var(--pl-color-success-bg);
+  --color-warning: var(--pl-color-warning);
+  --color-warning-bg: var(--pl-color-warning-bg);
+  --color-error: var(--pl-color-error);
+  --color-error-bg: var(--pl-color-error-bg);
+  --color-conflict: var(--pl-color-conflict);
+  --color-conflict-bg: var(--pl-color-conflict-bg);
+  --color-physical: var(--pl-color-physical);
+  --color-digital: var(--pl-color-digital);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-display: var(--pl-font-display);
+  --font-sans: var(--pl-font-sans);
+  --font-mono: var(--pl-font-mono);
+
+  --radius-sm: var(--pl-radius-sm);
+  --radius-md: var(--pl-radius-md);
+  --radius-lg: var(--pl-radius-lg);
+
+  --shadow-paper: var(--pl-shadow-paper);
+  --shadow-lifted: var(--pl-shadow-lifted);
+  --shadow-offset: var(--pl-shadow-offset);
+}

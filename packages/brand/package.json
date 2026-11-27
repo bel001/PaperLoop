@@ -1,0 +1,28 @@
+{
+  "name": "@paperloop/brand",
+  "version": "0.0.0",
+  "private": true,
+  "description": "PaperLoop Electric Ink design tokens, fonts, and brand assets.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./fonts.css": "./src/fonts.css",
+    "./base.css": "./src/base.css",
+    "./tailwind.css": "./src/tailwind.css",
+    "./contrast": "./src/contrast.ts",
+    "./identity": "./src/identity.ts"
+  },
+  "files": [
+    "src",
+    "fonts"
+  ],
+  "scripts": {
+    "test": "node --test src/contrast.test.ts src/identity.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "catalog:"
+  }
+}

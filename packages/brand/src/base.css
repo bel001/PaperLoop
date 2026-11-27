@@ -1,0 +1,50 @@
+/*
+ * Minimal shared base styles. Apps add their own layout and components.
+ * Import after tokens.css.
+ */
+
+html {
+  background-color: var(--pl-color-bg);
+  color: var(--pl-color-text);
+  font-family: var(--pl-font-sans);
+  font-size: 100%;
+  line-height: var(--pl-leading-normal);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--pl-font-display);
+  font-weight: var(--pl-font-weight-bold);
+  letter-spacing: var(--pl-tracking-display);
+  line-height: var(--pl-leading-tight);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--pl-font-mono);
+}
+
+a {
+  color: var(--pl-color-primary-text);
+}
+
+:focus-visible {
+  outline: var(--pl-focus-width) solid var(--pl-color-focus);
+  outline-offset: var(--pl-focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -30,6 +30,9 @@ desktop.ini
 .idea/
 *.swp
 
+# Playwright MCP session output (snapshots, logs, ad-hoc screenshots)
+.playwright-mcp/
+
 # Machine-specific Kiro MCP configuration may contain credentials.
 # Keep .kiro/steering, .kiro/specs, and .kiro/hooks tracked.
 .kiro/settings/mcp.json

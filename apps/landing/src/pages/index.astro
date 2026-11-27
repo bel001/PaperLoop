@@ -1,7 +1,11 @@
 ---
-// Phase 00 placeholder. It only verifies the Astro + Tailwind pipeline.
+// Placeholder page. It verifies the Astro + Tailwind + @paperloop/brand pipeline.
 // The real, bilingual landing page is built in Phase 02.
+import '@paperloop/brand/fonts.css';
+import '@paperloop/brand/tokens.css';
+import '@paperloop/brand/base.css';
 import '../styles/global.css';
+import { PRODUCT_NAME, TAGLINES } from '@paperloop/brand/identity';
 ---
 
 <!doctype html>
@@ -9,15 +13,15 @@ import '../styles/global.css';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="PaperLoop: Git for the physical world." />
-    <title>PaperLoop</title>
+    <meta name="description" content={`${PRODUCT_NAME}: ${TAGLINES.en.brand}`} />
+    <title>{PRODUCT_NAME}</title>
   </head>
-  <body class="bg-cloud-white text-deep-ink">
+  <body class="bg-bg text-text">
     <main class="grid min-h-screen place-items-center p-6">
       <div class="max-w-xl">
-        <p class="font-mono text-sm text-electric-blue">Phase 00 placeholder</p>
-        <h1 class="mt-2 text-5xl font-bold">PaperLoop</h1>
-        <p class="mt-4 text-lg">Git for the physical world.</p>
+        <p class="font-mono text-sm text-primary-text">Placeholder</p>
+        <h1 class="mt-2 text-5xl">{PRODUCT_NAME}</h1>
+        <p class="mt-4 text-lg">{TAGLINES.en.brand}</p>
       </div>
     </main>
   </body>
