@@ -1,0 +1,17 @@
+# Optional development tooling
+
+None of these tools is installed or configured. Each requires explicit owner approval before use. PaperLoop never depends on any of them at runtime. The shipped apps make no requests to external design or AI services.
+
+| Tool | Status | Intended use | Notes |
+| --- | --- | --- | --- |
+| Context7 (MCP) | Not installed | Up-to-date library documentation while coding | Development only |
+| Playwright MCP | Not installed | Browser inspection, visual checks, accessibility review | Development only. Playwright test runner decision in Phase 07 |
+| Figma | Not installed | Design exploration for brand and UI | Exports must be committed as original assets with their source noted |
+| Google Stitch | Not installed | UI exploration | Output is a reference only, never copied into the product unreviewed |
+| External image-generation tools | Not used | Promotional imagery in `marketing/` | Check the tool's license terms. Record the tool and prompt source in `THIRD_PARTY_NOTICES.md`. Never shown as real product screenshots |
+| Lucide | Not installed | Standard interface icons in `apps/web` | ISC license. Bundle the icons locally, never from a CDN |
+| Original SVG assets | Not created | Logo, technical illustrations | Created in Phase 01, owned by the project |
+
+## MCP configuration
+
+If MCP servers are approved later, keep their configuration at the user level (`~/.kiro/settings/mcp.json`) and keep credentials in environment variables. The workspace file `.kiro/settings/mcp.json` is ignored by Git because it can contain credentials.
