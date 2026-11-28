@@ -2,7 +2,7 @@
 
 # PaperLoop user guide
 
-This guide describes the app as of Phase 05. Everything is stored in your browser on this device. Nothing is sent to a server or synced to other devices.
+This guide describes the app as of Phase 06. Everything is stored in your browser on this device. Nothing is sent to a server or synced to other devices.
 
 ## Inventory workspaces
 
@@ -34,6 +34,25 @@ Without a printer or a camera, open the document and choose **Transcribe returne
 2. If several documents ask for more stock than there is, or one asks for more than is left now, PaperLoop shows the shortage and waits for your decision. Allocate an amount to each request (never more than requested, and never more than available in total) or reject requests with a reason. Stock received on documents in the same batch is not counted until it is merged.
 3. If a name or a minimum was changed in different ways, choose the value to keep. The newest value never wins on its own.
 4. **Review and confirm** creates one new revision. The original requests, your decisions, the documents they came from, and each scan record (what was read, what a person confirmed, and the image quality) are kept in **History**. If the inventory changed while you were reviewing, PaperLoop asks you to check the recalculated plan first.
+
+## Use PaperLoop with no connection
+
+1. Open PaperLoop once with a connection. The app stores its own files in the browser. The status at the bottom of the side menu (on a phone: **More**) says **Ready to work offline** when every file is stored. The very first visit always needs a connection.
+2. After that, PaperLoop opens and works with no connection, including PDFs, the scanner, review, export, and import. A line at the top says **No connection. Your data is on this device.** Nothing waits to be sent, because nothing is ever sent.
+3. To install it like an app, use your browser's **Install** or **Add to Home screen**. Offline use needs a secure address (HTTPS, or `localhost` for developers).
+4. **Settings → Offline use** shows the connection as the browser reports it, whether every offline file is stored, the version, updates, and whether the browser agreed to keep your data. If some offline files are missing, **Repair offline files** restores them while you are online.
+
+### Updates
+
+A new version is downloaded in the background and offered with **A new version is ready** and **Update now**. An open tab reloads only when you choose. **Update now** is disabled when this tab or another responding PaperLoop tab reports unfinished work: an open window, a scan waiting to be submitted, or a transcription with typed text. Finish work in every tab first: a sleeping tab may not answer the check in time. Only the tab where you choose **Update now** reloads. Other tabs show **PaperLoop was updated in another tab**; an old feature that has not loaded yet may require a manual reload. Some browsers cannot check other tabs and ask you to confirm they have no unfinished work. A waiting version can also take over naturally after you close all PaperLoop tabs.
+
+### Keeping your data
+
+After you create or import your first workspace, PaperLoop asks the browser once to keep its data. Browsers can still remove stored site data, for example when space is low, when you clear site data, or after long periods without use on some phones. **Export** is your backup.
+
+## Document timeline
+
+Each document page has a **Timeline**: when it was created and from which revision, when it was received (scanned or typed, with the scan's image source and quality), and in which revision it was merged or rejected, or when it was cancelled. It is built only from what this device recorded. Adding to the review batch, individual review decisions, and discarded or duplicate scans are not recorded, and PaperLoop does not record who did each step.
 
 ## Back up before an upgrade
 

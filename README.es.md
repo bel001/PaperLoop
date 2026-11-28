@@ -19,7 +19,7 @@ PaperLoop se desarrolla para el hackathon Kiroween 2026 (categoría Frankenstein
 
 ## Estado
 
-**Fase 05: impresión y escaneo.** La aplicación (`apps/web`) gestiona espacios de inventario con una revisión inmutable por cada cambio. Los documentos físicos salen de una revisión (cada uno es una rama con su propio ID). Cada documento se descarga como un PDF A4 con un código QR y círculos para rellenar. Una página devuelta se **escanea** con la cámara del teléfono o un archivo de imagen y se lee en el dispositivo (reconocimiento restringido de marcas, sin OCR ni servicios externos), o se **transcribe a mano**. Una persona revisa cada valor; luego los documentos se revisan en lotes con detección de conflictos a tres bandas que respeta el stock y se concilian en una nueva revisión que conserva los pedidos originales, las decisiones, los documentos de origen y los registros de escaneo. Los datos se guardan solo en este navegador (IndexedDB). **No se sincronizan** y no hay servidor. El escaneo se verificó con imágenes generadas a partir de los PDF reales con distorsiones de foto simuladas, todavía no con papel impreso fotografiado con un teléfono. Aún no hay un despliegue público.
+**Fase 06: uso sin conexión.** Después de una visita con conexión, la app se abre y funciona sin conexión: crear espacios de trabajo, imprimir PDF, escanear, revisar, conciliar, exportar e importar. Las pestañas abiertas ofrecen las versiones nuevas y solo se recargan cuando tú eliges; una versión en espera puede activarse al cerrar todas las pestañas. Antes de la Fase 06, la Fase 05 añadió la impresión y el escaneo. La aplicación (`apps/web`) gestiona espacios de inventario con una revisión inmutable por cada cambio. Los documentos físicos salen de una revisión (cada uno es una rama con su propio ID). Cada documento se descarga como un PDF A4 con un código QR y círculos para rellenar. Una página devuelta se **escanea** con la cámara del teléfono o un archivo de imagen y se lee en el dispositivo (reconocimiento restringido de marcas, sin OCR ni servicios externos), o se **transcribe a mano**. Una persona revisa cada valor; luego los documentos se revisan en lotes con detección de conflictos a tres bandas que respeta el stock y se concilian en una nueva revisión que conserva los pedidos originales, las decisiones, los documentos de origen y los registros de escaneo. Los datos se guardan solo en este navegador (IndexedDB). **No se sincronizan** y no hay servidor. El escaneo se verificó con imágenes generadas a partir de los PDF reales con distorsiones de foto simuladas, todavía no con papel impreso fotografiado con un teléfono. Aún no hay un despliegue público.
 
 | Capacidad | Estado |
 | --- | --- |
@@ -37,7 +37,17 @@ PaperLoop se desarrolla para el hackathon Kiroween 2026 (categoría Frankenstein
 | Documentos físicos como ramas, transcripción manual, envío idempotente | Implementado (Fase 04) |
 | Conciliación a tres bandas con reglas de stock, revisión de conflictos, asignaciones, procedencia | Implementado (Fase 04) |
 | Generación de PDF A4 y QR, escaneo con cámara o imagen, reconocimiento restringido de marcas, revisión humana, procedencia del escaneo | Implementado (Fase 05; falta la aceptación con impresora y teléfono reales) |
-| PWA completa sin conexión | Planificado (Fase 06) |
+| PWA instalable sin conexión: funciona sin red después de una visita con conexión, actualizaciones con aviso, cronología del documento | Implementado (Fase 06; verificado en Chromium sin interfaz contra la compilación de producción; pendiente en teléfono, Safari e impresora real) |
+
+Las evidencias de la Fase 06 y el inventario pendiente de Testing & Deployment
+están en [el registro de publicación](docs/phase06-release.md): 163 pruebas
+automatizadas, 133 comprobaciones de aceptación previas reportadas en Chromium
+y una suite separada de 13 casos de precache. No se reinició completamente el
+navegador conservando el perfil, el almacenamiento persistente fue denegado y
+siguen pendientes Android, iPhone, Safari y la aceptación física. Se documentan
+dos avisos moderados de dependencias de compilación; el árbol completo no está
+libre de vulnerabilidades. Los Agent Hooks quedan fuera hasta verificar sus
+eventos automáticos en una nueva sesión de Kiro.
 
 ## Requisitos previos
 

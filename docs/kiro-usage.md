@@ -171,6 +171,45 @@ Kiro's command sandbox then failed on every command (`grant_rw … failed (0x800
 
 The images were rendered with pdf.js from the PDFs the app actually downloaded, with pen marks drawn in and simulated photo effects (perspective, rotation, blur, noise, side shadow). They are synthetic, not photographs of printed paper. Kiro ran the 10-box scenario through the UI (27 checks): two PDFs from the same revision (English and Spanish), marks 7 and 6, QR codes decoded, both values read with quality "good" (one by upload in English, one through the camera input on a 360 px screen in Spanish), a shortage of 3 with no revision written, allocations 6 + 4 into one revision with 0 boxes left, provenance with the original requests and both scan records, rescans of both pages refused as duplicates with no write, a rescan reading 8 refused as different content, an image with no QR code refused, and a curled page graded poor with its value left for a person.
 
+## Phase 06: offline-first PWA (specification)
+
+### What Kiro found before writing the spec
+
+- **Most of the planned Phase 06 audit and conflict work already exists.** Reading the roadmap against the code showed that conflict detection and resolution (Phase 04), audit history and provenance (Phases 03–04), and scan provenance (Phase 05) are done and tested. The spec lists them instead of rebuilding them. The remaining audit gaps are small: a cancellation time that is stored but never shown, and discarded review batches that are never listed.
+- **Dependency probe without touching the repository.** In a temporary folder, `pnpm install --lockfile-only` for `vite-plugin-pwa` 2.0.0 and Workbox 7.4.1 resolved with no package that runs an install script, about 330 new lockfile entries (almost all build-time), and two transitive prereleases (`@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1`, `gensync@1.0.0-beta.2`).
+- **pnpm rewrites its own supply-chain policy.** The same probe made pnpm write a `minimumReleaseAgeExclude` list into `pnpm-workspace.yaml` for nine `rollup@4.68.9` platform packages that were less than 24 hours old. The spec forbids accepting that and uses an `overrides` pin instead, pending the owner's approval.
+- **`vite-plugin-pwa` 2.0.0 requires Node 20.19 or newer.** Kiro read the package README (the spec first assumed a smaller change) and recorded it.
+- **Silent command hooks.** From the `createHook` tool description: a command action on `PostFileSave` that fails is a silent failure, so a test-on-save command hook would prove nothing. The spec proposes agent-prompt hooks and a rule to keep each one only if it is seen firing.
+- **Phase 05 task list corrected.** The Phase 05 `tasks.md` still said the commits were waiting for approval after they were published. It now records the five commit hashes and lists the physical printer and smartphone acceptance as pending, with no item ticked.
+
+## Phase 06: implementation
+
+### Findings Kiro surfaced during the work
+
+- **The PWA plugin would reload every tab.** Reading `vite-plugin-pwa` 2.0.0's built `register.js` showed that, in prompt mode, every tab that saw the waiting worker reloads once it takes control, which would destroy a scan under review in another tab. Kiro passed `onNeedReload` so only the tab where the user chose "Update now" reloads, and proved it in the two-tab update stage (S4).
+- **Switch from `generateSW` to `injectManifest`.** The owner asked for readiness to be verified at runtime. `generateSW` cannot expose the worker's own file list, so Kiro wrote `src/sw.ts` with the same plugin and Workbox modules, and the page asks the worker how many listed files are missing.
+- **Rollup pin.** The real install hit the same release-age block as the spec probe. Kiro pinned `workbox-build>rollup` to 4.68.8 and checked that pnpm wrote no `minimumReleaseAgeExclude` entry.
+- **An inaccurate message.** The failed-update stage (S5b) showed Settings saying "Could not check for updates" when the new version had been found but could not be saved. Kiro added a separate `installFailed` result with its own EN and ES text.
+- **Test-harness mistakes, found and fixed.** Several first failures were in the test scripts, not in the app. A `requestfailed` check counted the browser's own `net::ERR_ABORTED` cancellations on navigation. A language lookup read text without spaces between spans. A locator expected a `textarea` where the app has an input. Each one was confirmed from screenshots before the script changed.
+
+### Browser acceptance with Playwright MCP
+
+Eight stage scripts in `apps/web/acceptance/` were reported passing against the production build in headless Chromium, with the preview server stopped for the offline stages: 9 + 19 + 22 + 29 + 25 + 6 + 15 + 8 = **133 checks**. Details are in `.kiro/specs/offline-pwa-and-audit/design.md` §17. The publication session did not rerun these browser stages; it reran **163 automated tests** and the **13-case precache suite** (one positive control and twelve injected failures). Scan images were synthetic. Tabs were closed and reopened in the same context, but the full browser was not restarted with its profile preserved. Chromium denied persistent storage. No physical printer, Android, iPhone, or Safari acceptance was performed. See [the release record](phase06-release.md).
+
+### Agent hooks (created, not yet verified)
+
+Kiro created three agent hooks with the `createHook` tool: `domain-tests` (saving `packages/core/src/*.ts` asks for the core tests), `i18n-parity` (saving `en.ts` or `es.ts` asks for the key-parity test), and `offline-build-check` (saving the web build config, `src/sw.ts`, `src/offline/*`, or `scripts/*` asks for one `build:web` per batch of edits). The tool reported that hooks become active at the next session start, so none was seen firing in the session that created them. They complement `corepack pnpm validate` and do not replace it. Whether each one fires and helps will be recorded here after it is observed.
+
+Publication-session status (2026-11-28): Kiro 1.5.11 is installed. `kiro agent --help` fails with `ENOENT` for the missing `kiro-tunnel.exe`; `kiro chat --help` exposes a GUI launcher, not an event-observation API. This Codex environment therefore has no controllable fresh Kiro session in which to observe the Hooks. All three files remain local/untracked and are excluded from all five authorized commits. No manually invoked test command is claimed as Hook evidence.
+
+| Hook | Expected event | Example matching file to save in a fresh Kiro session | Expected action | Observed result / evidence still required |
+| --- | --- | --- | --- | --- |
+| `domain-tests` | `PostFileSave` | `packages/core/src/inventory.ts` | `corepack pnpm --filter @paperloop/core test` | Not observed; record automatic agent invocation and actual test exit/result |
+| `i18n-parity` | `PostFileSave` | `apps/web/src/i18n/en.ts`, then `es.ts` | `node --test src/i18n/i18n.test.ts` from `apps/web` | Not observed; record invocation and parity-test result |
+| `offline-build-check` | `PostFileSave` | `apps/web/vite.config.ts` or `apps/web/src/sw.ts` (also matches `src/offline/*` and `scripts/*`) | `corepack pnpm build:web` once per edit batch | Not observed; record invocation, successful build, precache total and fault-test result |
+
+Only Hooks that actually fire and produce a recorded result may enter the conditional sixth commit. This pending work does not block the Phase 06 source publication.
+
 ### Not used yet
 
-Agent hooks, Kiro Powers, and MCP servers other than Playwright. Future entries will record them when they are actually used.
+Kiro Powers, and MCP servers other than Playwright.

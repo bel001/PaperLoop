@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 05 (printing, QR identification, and scanning). This document describes what exists now and marks planned parts explicitly.
+Status: Phase 06 (offline-first PWA and document timeline). This document describes what exists now and marks planned parts explicitly.
 
 ## Monorepo
 
@@ -23,7 +23,7 @@ graph TD
 | Path | Status | Role |
 | --- | --- | --- |
 | `apps/landing` | Implemented (Phase 02) | Bilingual marketing website (en at `/`, es at `/es/`) with an interactive concept simulation. Astro 7 static output, no UI framework |
-| `apps/web` | Implemented (Phase 03) | The PaperLoop application: inventory workspaces with revisions, stored in IndexedDB. React 19, Vite 8, React Router, Dexie. Offline-first PWA planned (Phase 06) |
+| `apps/web` | Implemented (Phase 03) | The PaperLoop application: inventory workspaces with revisions, stored in IndexedDB. React 19, Vite 8, React Router, Dexie. Installable offline-first PWA since Phase 06 (Workbox service worker) |
 | `packages/brand` | Implemented (Phase 01) | Design tokens, self-hosted fonts, contrast tests, approved logo family, icons, social images. Used by both apps via `workspace:*` |
 | `packages/core` | Implemented (Phases 03–04) | Pure TypeScript domain model: IDs, quantities, units, operations, revisions, summaries, document checkouts, submissions, three-way merge planning, provenance, export format. No DOM, React, storage, or translated text |
 | `packages/documents` | Implemented (Phase 05) | Template v1 geometry, QR payload, mark interpretation, A4 PDF rendering (pdf-lib, qrcode-generator) |
@@ -204,11 +204,34 @@ Routes: `/workspaces`, `/settings`, `/w/:id` (overview), `/w/:id/inventory`, `/w
 - One lockfile (`pnpm-lock.yaml`), exact direct versions, `--frozen-lockfile` for verification.
 - pnpm defaults kept: `strictDepBuilds` (dependency build scripts need explicit approval in `allowBuilds`) and `minimumReleaseAge` (versions younger than 24 hours are not installed).
 - No dependency has required a build script so far, so `allowBuilds` is empty.
+- One `overrides` entry (Phase 06): `workbox-build>rollup` is pinned to 4.68.8 because the newest Rollup was younger than the release-age rule. The rule itself is unchanged.
+
+## Offline use (Phase 06)
+
+`apps/web` is an installable PWA. The service worker only serves the app's own files. It never reads or writes IndexedDB or `localStorage`, so the domain data path is the same as in Phase 03–05.
+
+```mermaid
+flowchart LR
+  B[vite build] --> M[vite-plugin-pwa injectManifest: precache list into src/sw.ts]
+  M --> C[scripts/check-precache.mjs: fails the build if an offline file is missing]
+  C --> D[dist/: app files + sw.js + manifest.webmanifest]
+  D -- first visit, online --> W[sw.js install: every file into Cache Storage]
+  W --> P[OfflineProvider: readiness, updates, tabs, persistence]
+```
+
+- **Worker (`src/sw.ts`, Workbox 7.4.1).** Precaches every file of the build (22 files, about 1.4 MiB), including the PDF engine and scanner chunks that the page loads only on demand. Navigations get `index.html` from the cache, so direct links to internal routes open offline. A missing file is a network error, never `index.html`. The worker claims open pages only on its first install. With existing clients, an update waits for the user's "Update now" (`SKIP_WAITING`); a waiting worker may also activate naturally after every tab closes. No open tab reloads without its user's action.
+- **Readiness.** "Ready to work offline" means the page is controlled by the worker and the worker reports that every file of its list is in the cache (`GET_PRECACHE_STATUS` over a `MessageChannel`). `navigator.onLine` is shown as advisory only. States: preparing, ready, failed (registration, install, or incomplete cache), plus support states (insecure origin, unsupported browser, development server). An incomplete cache can be repaired online (`REPAIR_PRECACHE`).
+- **Updates and tabs.** `vite-plugin-pwa` 2.0.0's prompt-mode helper reloads every tab that saw the waiting worker once it takes control. PaperLoop passes `onNeedReload` so only the tab where the user clicked "Update now" reloads. Other tabs show "updated in another tab" and keep their in-memory work. Before applying, the tab asks the other tabs over `BroadcastChannel('paperloop-offline-v1')` (250 ms) whether they have unfinished work. Unfinished work is an open dialog, a scan under review, or typed transcription text (`offline/guard.ts`). Without `BroadcastChannel`, the user must confirm that no other tab has unfinished work. A lazy chunk that an old tab can no longer load is reported as `app.chunkFailed` ("reload this page").
+- **Persistent storage.** Requested once, after the number of workspaces first grows (create or import), and only if the browser does not already persist. The outcome (granted, already, denied, unsupported, error) is stored in `localStorage['paperloop.persist']` and shown in Settings, which never promises that data cannot be removed. Export remains the backup.
+- **Build id.** `PAPERLOOP_BUILD_ID` is injected as `__BUILD_ID__` and shown in Settings.
+
+## Document timeline (Phase 06)
+
+`features/documents/timeline.ts` derives a read-only timeline from records that already exist: the checkout (`createdAt`, and `updatedAt` as the cancellation time when cancelled), its submission (`receivedAt`, entry method, scan source and quality), and the revision named by `mergedRevisionId` (merged or rejected). No schema change and no new events. Adding to the review batch, individual decisions, discarded scans, and operator identity are not recorded, and the page says so.
 
 ## Planned architecture (not implemented)
 
-- **Offline-first app (Phase 06):** service worker and web app manifest. IndexedDB persistence exists since Phase 03.
-- **Deployment (Phase 07):** each app deployed separately as a static site. HTTPS is required for the app's service worker.
+- **Deployment (Phase 07):** each app deployed separately as a static site. HTTPS is required for the app's service worker. See [deployment.md](deployment.md).
 
 ## Privacy
 
