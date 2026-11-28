@@ -16,7 +16,7 @@
     "build:web": "node scripts/pnpm.mjs --filter @paperloop/web run build",
     "preview:landing": "node scripts/pnpm.mjs --filter @paperloop/landing run preview",
     "preview:web": "node scripts/pnpm.mjs --filter @paperloop/web run preview",
-    "build": "node scripts/pnpm.mjs --recursive run build",
+    "build": "node scripts/pnpm.mjs --recursive run build && node scripts/verify-distribution.mjs",
     "typecheck": "node scripts/pnpm.mjs --recursive run typecheck",
     "test": "node scripts/pnpm.mjs --recursive run test",
     "validate": "node scripts/pnpm.mjs run typecheck && node scripts/pnpm.mjs run test && node scripts/pnpm.mjs run build"

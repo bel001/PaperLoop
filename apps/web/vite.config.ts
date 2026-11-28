@@ -2,6 +2,7 @@ import { paperloopBrandIcons } from '@paperloop/brand/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { distributionLicenses } from '../../scripts/distribution-licenses.mjs';
 
 // Identifies a build. Phase 07 CI sets it to the commit SHA. It is shown in
 // Settings and changes the bundle, so two builds always have distinct service
@@ -20,6 +21,7 @@ export default defineConfig({
   plugins: [
     react(),
     paperloopBrandIcons(),
+    distributionLicenses(),
     VitePWA({
       // Our own small worker (src/sw.ts) on top of Workbox's precache: it must
       // answer "is everything stored?", which a generated worker cannot do.
@@ -54,9 +56,10 @@ export default defineConfig({
         ],
       },
       injectManifest: {
+        buildPlugins: { vite: [distributionLicenses({ worker: true })] },
         // Everything the build emits is precached, including the lazy chunks
         // (PDF, scanner, image processing), fonts, icons, and the manifest.
-        globPatterns: ['**/*.{html,js,css,woff2,svg,png,ico,webmanifest}'],
+        globPatterns: ['**/*.{html,js,css,woff2,svg,png,ico,webmanifest,txt}'],
         // Workbox skips larger files with only a warning, which would leave a
         // silent offline hole. The limit is explicit, and scripts/check-precache.mjs
         // fails the build if any file is missing from the precache.

@@ -2,6 +2,7 @@
 import { paperloopBrandIcons } from '@paperloop/brand/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { distributionLicenses } from '../../scripts/distribution-licenses.mjs';
 
 /**
  * Dev-only route for reviewing brand work (logo family, tokens, type).
@@ -36,6 +37,6 @@ export default defineConfig({
   },
   integrations: [brandPreview],
   vite: {
-    plugins: [tailwindcss(), paperloopBrandIcons()],
+    plugins: [tailwindcss(), paperloopBrandIcons(), distributionLicenses()],
   },
 });

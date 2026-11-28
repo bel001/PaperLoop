@@ -29,7 +29,12 @@ const MAX_FILE_BYTES = 1024 * 1024; // matches maximumFileSizeToCacheInBytes in 
 const MAX_TOTAL_BYTES = 2.5 * 1024 * 1024;
 
 /** Files that are in dist but deliberately not precached, each with its reason. */
-const EXCLUDED = { 'sw.js': 'the service worker itself: the browser installs and updates it, it never caches itself' };
+const EXCLUDED = {
+  'sw.js': 'the service worker itself: the browser installs and updates it, it never caches itself',
+  '_headers': 'Pages host instructions; not a served browser resource',
+  '_redirects': 'Pages host instructions; not a served browser resource',
+  'release-manifest.json': 'release verification metadata; not required by the offline app',
+};
 
 /** Strings that look like addresses but are never requested. */
 const NOT_REQUESTED = [
