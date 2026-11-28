@@ -18,4 +18,8 @@ overrides:
 
 # Dependency build scripts are denied unless reviewed and listed here.
 # strictDepBuilds and minimumReleaseAge keep their secure pnpm defaults.
-allowBuilds: {}
+# Explicit denials for the reviewed release CLI. These are NOT permissions:
+# native platform packages supply the binaries; no postinstall is executed.
+allowBuilds:
+  'esbuild@0.28.2': false
+  'workerd@1.20261127.1': false

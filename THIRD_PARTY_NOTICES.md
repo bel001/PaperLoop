@@ -1,5 +1,15 @@
 # Third-party notices
 
+## Phase 07 release tooling and distribution
+
+Owner-authorized development dependencies (registry metadata checked on 2026-11-28): `@playwright/test@1.65.1` (Apache-2.0; Node >=20), `@axe-core/playwright@4.14.1` (MPL-2.0; Node >=22.12.0), and `wrangler@4.169.0` (MIT OR Apache-2.0; Node >=22.12.0). None is included in the browser distributions. These are exact manifest pins; pnpm 12.23.0 and Node 24 remain in use. CI provisions exact Corepack 0.35.0 on its disposable runner with installation scripts disabled; no global tooling was installed on the owner's Windows system.
+
+Wrangler brings build/deployment-only prereleases including `miniflare@5.20261127.0-beta` and `unenv@2.0.0-rc.24`. They are not application runtime. Its native helpers declare postinstall scripts: `esbuild@0.28.2` and `workerd@1.20261127.1` are explicitly **denied**, not enabled, in `allowBuilds`. The platform packages provide binaries without running these scripts; frozen install, CLI version checks and local Pages emulation work. No release-age exclusion or additional permitted script was added. Original audits remain available; the source tree is not declared vulnerability-free.
+
+The registry still advertises `workbox-build@7.4.1` and `vite-plugin-pwa@2.0.0` as latest in this review; their supported ranges do not select the fixed `glob` major. The exact two moderate build-only exceptions recorded below are retained under the owner's Phase 07 authorization. `scripts/audit-policy.mjs` accepts only those exact IDs, versions, severity and reviewed build paths; production findings, changed versions/scopes, registry errors and new advisories fail independently. The instrumented browser/worker module check also excludes release-tool modules from the distributed runtime.
+
+`scripts/distribution-licenses.mjs` inventories emitted browser modules and the worker, emits full `licenses.txt`/`licenses-sw.txt`, and includes the app MIT license, exact Dexie NOTICE and all three OFL texts. The discarded Astro prerender bundle is excluded; client modules are included. The published `qrcode-generator@2.0.4` has its copyright/MIT declaration in its module header rather than a standalone license file: the exact notice is preserved with the standard MIT permission/warranty text and its own copyright holder. The web build precaches license files and fails if required runtime texts/NOTICE are missing. The landing distribution has its own license output; commercial copy is unchanged. See [M0 evidence](docs/phase07-m0.md).
+
 PaperLoop's own code is licensed under the [MIT License](LICENSE). It uses the third-party software listed below. These components remain the property of their respective authors and are distributed under their own licenses. PaperLoop claims no ownership of them.
 
 ## Direct dependencies (Phase 00)

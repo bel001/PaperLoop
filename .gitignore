@@ -36,3 +36,8 @@ desktop.ini
 # Machine-specific Kiro MCP configuration may contain credentials.
 # Keep .kiro/steering, .kiro/specs, and .kiro/hooks tracked.
 .kiro/settings/mcp.json
+
+# Local Pages emulator state and secrets; never distribute them.
+.wrangler/
+.dev.vars
+.dev.vars.*
