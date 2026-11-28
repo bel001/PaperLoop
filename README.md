@@ -17,7 +17,7 @@ PaperLoop is built for the Kiroween 2026 hackathon (Frankenstein category).
 
 ## Status
 
-**Phase 02: bilingual marketing website.** The repository contains the monorepo, the shared brand package, the English/Spanish marketing site with an interactive concept simulation, and a placeholder page for the app. The product features described above are **planned, not implemented yet**. There is no public deployment yet.
+**Phase 03: core inventory workspace.** The application (`apps/web`) now manages inventory workspaces in the browser: items, stock additions and removals with reasons, an immutable revision for every change, history, read-only inspection of past revisions, and validated JSON export and import, in English and Spanish. Data lives only in this browser (IndexedDB). It is **not synced** and there is no server. Printed documents, scanning, and merging are **planned, not implemented yet**. There is no public deployment yet.
 
 | Capability | Status |
 | --- | --- |
@@ -26,11 +26,15 @@ PaperLoop is built for the Kiroween 2026 hackathon (Frankenstein category).
 | Logo family, favicons, app icons, social images | Implemented (Paper Branch) |
 | Marketing site (`apps/landing`), English at `/`, Spanish at `/es/` | Implemented (not deployed) |
 | Interactive concept simulation of the 10-box conflict | Implemented (simulation only, not the merge engine) |
-| Application (`apps/web`) | Placeholder page |
-| Inventory workspace, versioning, merge engine | Planned (Phases 03–04) |
+| Pure domain package (`packages/core`): quantities, operations, revisions, export format | Implemented, with property tests |
+| Inventory workspaces in `apps/web`: items, stock with reasons, search and filters | Implemented (local to this browser) |
+| Immutable revisions, history, read-only past revisions | Implemented |
+| Versioned JSON export and validated import (never replaces existing data) | Implemented |
+| English and Spanish application interface, light and dark themes | Implemented |
+| Sync between devices or users | Not available (data stays in this browser) |
+| Merge engine and conflict detection | Planned (Phase 04) |
 | PDF and QR generation, scanning, computer vision | Planned (Phase 05) |
-| Conflict resolution, audit history, offline PWA | Planned (Phase 06) |
-| English and Spanish application interface | Planned (Phase 03) |
+| Conflict resolution UI, offline PWA | Planned (Phase 06) |
 
 ## Prerequisites
 

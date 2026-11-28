@@ -22,3 +22,24 @@ Host settings: Node.js 24, the install command `corepack pnpm install --frozen-l
 ## Application (`apps/web`)
 
 Static SPA in `apps/web/dist/`. No environment variables yet. HTTPS will be required for the service worker in Phase 06.
+
+```sh
+corepack pnpm build:web         # output: apps/web/dist/
+```
+
+All data stays in the visitor's browser (IndexedDB). The app makes no network requests after it loads.
+
+### Mandatory before the first deployment (Phase 07)
+
+These are blocking requirements. Do not publish `apps/web` until each one is done and verified in the built output.
+
+| Requirement | Why | Status |
+| --- | --- | --- |
+| Ship third-party license notices with the built app, including the contents of Dexie's `NOTICE` file (for example a `licenses.txt` next to `index.html`) | Apache-2.0 section 4(d) requires redistributions of `dexie` to include its `NOTICE` contents. See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Open |
+| Configure the host to serve `index.html` for every unknown path | Routes such as `/w/<id>/inventory` exist only in the client router. Without the fallback, reloading those pages returns 404 | Open |
+
+### Optimization tasks (Phase 07)
+
+| Task | Current measurement |
+| --- | --- |
+| Reduce the initial JavaScript bundle below Vite's 500 KB warning, for example by splitting routes with dynamic `import()` | 522.2 KB minified, 161.6 KB gzip in one chunk (Phase 03, local build). Most of it is React DOM, React Router, and Dexie. Vite prints a chunk-size warning on every build |

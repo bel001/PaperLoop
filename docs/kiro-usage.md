@@ -103,6 +103,35 @@ Kiro reviewed the EN and ES pages at 1440, 1280, 768, 390, and 360 px, in light 
 
 Measured (local production preview, no throttling): 8 requests, 140.6 KB transferred, LCP 208 ms, CLS 0.0003, no external requests, and 0 console errors. No Lighthouse run was made.
 
+## Phase 03: core inventory workspace
+
+### Spec
+
+`.kiro/specs/core-inventory-workspace/` is a Quick Spec (requirements, design, tasks). The design compared three revision models: snapshots only (not verifiable), events only (revisions not directly inspectable or printable), and both per revision. PaperLoop stores both, and an import replays the events against the snapshots.
+
+Kiro checked every new dependency on npm before installing it. `lucide-react` 1.82.0 was less than 24 hours old, which the pnpm `minimumReleaseAge` policy blocks, so 1.81.0 is used.
+
+### Findings Kiro surfaced during the work
+
+- **Property-based test counterexample (fast-check, seed `20261128`).** Property P2 failed with path `21:3:2:2:2:2:3:3:2:2:2`. The shrunk case was an item created with exactly `MAX_QUANTITY` (10^12) followed by adding 1. The domain correctly answered `quantity.tooLarge`; the test's expectation was wrong and now expects that code.
+- **Ambiguous thousands separators.** A unit test written for the quantity input showed that `"1,000"` and `"1.000"` were parsed as 1 and accepted. `parseQuantityInput` now rejects any separator that would produce a whole number, so ambiguous input is never guessed.
+- **Misleading message.** Text such as `abc` or `1e3` produced "Enter a finite number". The form layer now reports it as "not a number" with an example.
+- **Deletion that could orphan future records.** The first version of permanent deletion removed only the two Phase 03 tables. It now clears every table indexed by `workspaceId` in the same transaction. Tests cover a simulated future `documents` table, an injected failure (nothing is removed), and a schema guard.
+- **Import collision on revision IDs.** A crafted file could reuse revision IDs under a new workspace ID, which would have surfaced as a confusing "changed in another tab" error. The repository now checks revision IDs explicitly and answers `workspace.exists`.
+
+### Browser review with Playwright MCP
+
+Kiro ran the reference workflow in a fresh browser context against the dev server: create a workspace, add 10 boxes, remove 7, check that 3 remain, try to remove 6 (rejected with "3 available, 6 requested", nothing changed), check the history (4 revisions), inspect revision #2 read-only, reload, switch to Spanish (same data), export, and import the same file (offered as a copy, never replaced). It also tested a broken file and a tampered file (both refused), two tabs (a stale write is rejected and the other tab refreshes live), workspace isolation, archive, read-only mode, and permanent deletion.
+
+A layout sweep covered 7 pages at 1440, 1280, 768, 390, and 360 px, in English and Spanish, light and dark (140 page checks): no horizontal overflow, no console errors, no failed requests, no external requests. The review found and fixed these defects:
+
+- Dialogs opened with focus on the close button, because React's `autoFocus` runs before `showModal()`. The dialog now focuses the marked field after opening.
+- On first load, focus jumped to the page title. React StrictMode runs effects twice, which defeated the "skip the first render" check. Focus now moves only when the path changes.
+- After creating a workspace, focus was lost because the new page was still loading. The page header now takes the pending focus when it mounts.
+- On the workspaces page, the storage notice said "this workspace". It now describes all workspaces.
+
+Measured: the production JavaScript bundle is 522.2 KB minified, 161.6 KB gzip, mostly React DOM, React Router, and Dexie. Vite warns above 500 KB; reducing it is a Phase 07 task in [deployment.md](deployment.md). No Lighthouse run was made.
+
 ### Not used yet
 
 Agent hooks, Kiro Powers, and MCP servers other than Playwright. Future entries will record them when they are actually used.

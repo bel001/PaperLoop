@@ -19,7 +19,7 @@ PaperLoop se desarrolla para el hackathon Kiroween 2026 (categoría Frankenstein
 
 ## Estado
 
-**Fase 02: sitio web bilingüe.** El repositorio contiene el monorepo, el paquete de marca compartido, el sitio web en inglés y español con una simulación interactiva del concepto, y una página provisional para la app. Las funciones del producto descritas arriba están **planificadas, todavía no implementadas**. Aún no hay un despliegue público.
+**Fase 03: espacio de trabajo de inventario.** La aplicación (`apps/web`) ya gestiona espacios de trabajo de inventario en el navegador: artículos, entradas y salidas de stock con motivo, una revisión inmutable por cada cambio, historial, consulta de revisiones anteriores en solo lectura, y exportación e importación JSON validadas, en inglés y español. Los datos se guardan solo en este navegador (IndexedDB). **No se sincronizan** y no hay servidor. Los documentos impresos, el escaneo y la conciliación están **planificados, todavía no implementados**. Aún no hay un despliegue público.
 
 | Capacidad | Estado |
 | --- | --- |
@@ -28,11 +28,15 @@ PaperLoop se desarrolla para el hackathon Kiroween 2026 (categoría Frankenstein
 | Familia de logo, favicons, iconos de app, imágenes para redes | Implementado (Paper Branch) |
 | Sitio de marketing (`apps/landing`), inglés en `/`, español en `/es/` | Implementado (sin desplegar) |
 | Simulación interactiva del conflicto de 10 cajas | Implementado (solo simulación, no el motor de conciliación) |
-| Aplicación (`apps/web`) | Página provisional |
-| Espacio de trabajo de inventario, versiones, motor de conciliación | Planificado (Fases 03–04) |
+| Paquete de dominio puro (`packages/core`): cantidades, operaciones, revisiones, formato de exportación | Implementado, con pruebas de propiedades |
+| Espacios de inventario en `apps/web`: artículos, stock con motivos, búsqueda y filtros | Implementado (local en este navegador) |
+| Revisiones inmutables, historial, revisiones anteriores en solo lectura | Implementado |
+| Exportación JSON versionada e importación validada (nunca reemplaza datos existentes) | Implementado |
+| Interfaz de la aplicación en inglés y español, temas claro y oscuro | Implementado |
+| Sincronización entre dispositivos o usuarios | No disponible (los datos quedan en este navegador) |
+| Motor de conciliación y detección de conflictos | Planificado (Fase 04) |
 | Generación de PDF y QR, escaneo, visión por computadora | Planificado (Fase 05) |
-| Resolución de conflictos, historial de auditoría, PWA sin conexión | Planificado (Fase 06) |
-| Interfaz de la aplicación en inglés y español | Planificado (Fase 03) |
+| Interfaz de resolución de conflictos, PWA sin conexión | Planificado (Fase 06) |
 
 ## Requisitos previos
 
