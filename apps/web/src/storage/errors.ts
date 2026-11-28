@@ -19,7 +19,21 @@ export type StorageErrorCode =
   | 'storage.unavailable'
   | 'storage.failed';
 
-export type AppErrorCode = DomainErrorCode | ImportErrorCode | StorageErrorCode | DocumentErrorCode | MergeErrorCode | ResolutionIssueCode;
+/** Printing and scanning errors raised in the browser before anything is stored. */
+export type ScanErrorCode =
+  | 'qr.notFound'
+  | 'qr.format'
+  | 'qr.template'
+  | 'qr.mismatch'
+  | 'image.empty'
+  | 'image.unsupported'
+  | 'image.tooLarge'
+  | 'geometry.degenerate'
+  | 'pdf.tooManyItems'
+  | 'pdf.linesMismatch'
+  | 'pdf.failed';
+
+export type AppErrorCode = DomainErrorCode | ImportErrorCode | StorageErrorCode | DocumentErrorCode | MergeErrorCode | ResolutionIssueCode | ScanErrorCode;
 
 export interface AppError {
   readonly code: AppErrorCode;

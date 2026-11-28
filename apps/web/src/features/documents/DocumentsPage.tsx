@@ -1,5 +1,5 @@
 import { listItems, type DocumentCheckout, type DocumentLocale, type ItemId } from '@paperloop/core';
-import { FilePlus2, FileText, PenLine } from 'lucide-react';
+import { FilePlus2, FileText, PenLine, ScanLine } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useWorkspaceView, workspacePath } from '../../app/WorkspaceRoute.tsx';
@@ -39,15 +39,21 @@ export function DocumentsPage() {
         description={t.documents.intro}
         actions={
           !readOnly && (
-            <button type="button" className="button button--primary" onClick={() => setCreating(true)}>
-              <FilePlus2 aria-hidden="true" />
-              {t.documents.newDocument}
-            </button>
+            <>
+              <Link className="button button--secondary" to={`${workspacePath(workspace.id)}/scanner`}>
+                <ScanLine aria-hidden="true" />
+                {t.documents.scan}
+              </Link>
+              <button type="button" className="button button--primary" onClick={() => setCreating(true)}>
+                <FilePlus2 aria-hidden="true" />
+                {t.documents.newDocument}
+              </button>
+            </>
           )
         }
       />
       {readOnly && <Notice tone="warning">{t.workspaces.archivedNotice}</Notice>}
-      <Notice>{t.documents.plannedNotice}</Notice>
+      <Notice>{t.documents.printNotice}</Notice>
 
       {!documents ? (
         <Loading />

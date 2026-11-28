@@ -59,12 +59,13 @@ export function Shell() {
         { to: base, label: t.nav.overview, icon: LayoutDashboard, end: true, mobile: true },
         { to: `${base}/inventory`, label: t.nav.inventory, icon: Boxes, mobile: true },
         { to: `${base}/documents`, label: t.nav.documents, short: t.nav.documentsShort, icon: FileText, mobile: true },
+        { to: `${base}/scanner`, label: t.nav.scanner, icon: ScanLine, mobile: false },
         { to: `${base}/conflicts`, label: t.nav.conflicts, icon: GitMerge, mobile: true },
-        // On phones, History is one tap away under More.
+        // On phones, Scanner and History are one tap away under More (and
+        // the scanner also from every document).
         { to: `${base}/history`, label: t.nav.history, icon: History, mobile: false },
       ]
     : [];
-  const planned: { to: string; label: string; icon: LucideIcon }[] = base ? [{ to: `${base}/scanner`, label: t.nav.scanner, icon: ScanLine }] : [];
 
   return (
     <div className="shell">
@@ -89,22 +90,6 @@ export function Shell() {
             </ul>
           ) : (
             <p className="sidebar__hint">{t.nav.noWorkspace}</p>
-          )}
-          {planned.length > 0 && (
-            <>
-              <h2 className="sidebar__heading">{t.nav.plannedSection}</h2>
-              <ul className="nav-list">
-                {planned.map(({ to, label, icon: Icon }) => (
-                  <li key={to}>
-                    <NavLink to={to} className="nav-link nav-link--planned">
-                      <Icon aria-hidden="true" />
-                      <span>{label}</span>
-                      <span className="badge badge--planned">{t.planned.badge}</span>
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </>
           )}
           <ul className="nav-list sidebar__bottom">
             <li>

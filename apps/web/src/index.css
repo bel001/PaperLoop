@@ -344,13 +344,7 @@ code {
   font-weight: var(--pl-font-weight-semibold);
 }
 
-.nav-link--planned {
-  color: var(--pl-color-text-muted);
-}
 
-.nav-link--planned .badge {
-  margin-inline-start: auto;
-}
 
 /* ---------- Page structure ---------- */
 
@@ -1224,17 +1218,9 @@ input[type='radio'] {
   gap: var(--pl-space-1);
 }
 
-/* ---------- Planned and "More" ---------- */
+/* ---------- "More" ---------- */
 
-.planned {
-  justify-items: start;
-}
 
-.planned__icon {
-  width: 2.5rem;
-  height: 2.5rem;
-  color: var(--pl-color-physical);
-}
 
 .link-list {
   display: grid;
@@ -2008,4 +1994,55 @@ body {
   font-size: var(--pl-text-xs);
   font-weight: var(--pl-font-weight-bold);
   text-decoration: none;
+}
+/* ---------- Scanner and scan records ---------- */
+.scan-start .button-row {
+  margin-block: var(--pl-space-2);
+}
+.scan-tips summary,
+.provenance__scan summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--pl-touch-target);
+  color: var(--pl-color-primary-text);
+  font-weight: var(--pl-font-weight-medium);
+  cursor: pointer;
+}
+.scan-tips ul,
+.scan-issues {
+  margin: 0;
+  padding-inline-start: var(--pl-space-5);
+}
+.scan-photo {
+  display: grid;
+  gap: var(--pl-space-2);
+  margin: var(--pl-space-3) 0;
+}
+.scan-photo img {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  height: auto;
+  object-fit: contain;
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-color-surface-sunken);
+}
+.scan-field {
+  display: grid;
+  gap: var(--pl-space-1);
+  min-width: 0;
+}
+.scan-field .badges-row {
+  margin: 0;
+}
+.card__subtitle {
+  margin: var(--pl-space-4) 0 var(--pl-space-2);
+  font-size: var(--pl-text-base);
+  font-weight: var(--pl-font-weight-bold);
+}
+.scan-details {
+  display: grid;
+  gap: var(--pl-space-3);
+  min-width: 0;
 }

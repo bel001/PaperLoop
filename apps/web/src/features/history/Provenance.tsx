@@ -4,8 +4,8 @@ import { useWorkspaceView, workspacePath } from '../../app/WorkspaceRoute.tsx';
 import { format } from '../../i18n/dictionary.ts';
 import { useI18n } from '../../i18n/I18nProvider.tsx';
 import { useRevisions } from '../../storage/queries.ts';
-import { Badge } from '../../ui/Page.tsx';
 import { describeChange, describeOutcome } from '../documents/describe.ts';
+import { EntryBadge, ScanDetails } from '../documents/ScanDetails.tsx';
 import { DocumentId } from '../documents/shared.tsx';
 
 /** Where every change of a merge revision came from: documents, branches, bases, original requests, and results. */
@@ -28,7 +28,7 @@ export function Provenance({ operation, revision }: { operation: MergeAppliedOpe
             <Link to={`${base}/documents/${encodeURIComponent(source.documentId)}`}>
               <DocumentId id={source.documentId} />
             </Link>
-            <Badge tone="imported">{t.provenance.manual}</Badge>
+            <EntryBadge method={source.entryMethod} />
           </div>
           <dl className="details details--compact">
             <div>
@@ -87,6 +87,12 @@ export function Provenance({ operation, revision }: { operation: MergeAppliedOpe
                 </tbody>
               </table>
             </div>
+          )}
+          {source.scan && (
+            <details className="provenance__scan">
+              <summary>{t.provenance.scanTitle}</summary>
+              <ScanDetails scan={source.scan} nameOf={(id) => revision.state.items[id]?.name ?? id} />
+            </details>
           )}
         </article>
       ))}

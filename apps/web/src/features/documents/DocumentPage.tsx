@@ -1,17 +1,21 @@
 import type { DocumentCheckout, MergeAppliedOperation } from '@paperloop/core';
-import { ArrowLeft, Ban, PenLine } from 'lucide-react';
+import { MAX_PRINTABLE_ITEMS } from '@paperloop/documents';
+import { ArrowLeft, Ban, Download, PenLine, Printer, ScanLine } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { useWorkspaceView, workspacePath } from '../../app/WorkspaceRoute.tsx';
 import { format } from '../../i18n/dictionary.ts';
 import { useI18n } from '../../i18n/I18nProvider.tsx';
 import { repository } from '../../storage/client.ts';
+import type { AppError } from '../../storage/errors.ts';
 import { useDocuments, useRevision } from '../../storage/queries.ts';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { Badge, Loading, Notice, PageHeader } from '../../ui/Page.tsx';
 import { useToast } from '../../ui/Toasts.tsx';
 import { describeChange, describeOutcome } from './describe.ts';
 import { shortId } from './lookup.ts';
+import { canPrint, documentPdf, savePdf } from './print.ts';
+import { EntryBadge, ScanDetails } from './ScanDetails.tsx';
 import { DocumentStatusBadge } from './shared.tsx';
 
 export function DocumentPage() {
@@ -124,7 +128,7 @@ export function DocumentPage() {
       {submission && (
         <section className="card" aria-labelledby="doc-submitted">
           <h2 id="doc-submitted" className="card__title">
-            {t.documents.submittedTitle} <Badge tone="imported">{t.transcribe.badge}</Badge>
+            {t.documents.submittedTitle} <EntryBadge method={submission.entryMethod} />
           </h2>
           {submission.changes.length === 0 ? (
             <p className="muted">{t.documents.noChanges}</p>
@@ -149,12 +153,26 @@ export function DocumentPage() {
               <p className="muted small">{t.documents.fingerprintHint}</p>
             </Detail>
           </dl>
+          {submission.scan && (
+            <>
+              <h3 className="card__subtitle">{t.provenance.scanTitle}</h3>
+              <ScanDetails scan={submission.scan} lines={checkout.lines} />
+            </>
+          )}
         </section>
       )}
 
+      {checkout.status !== 'cancelled' && <PrintCard checkout={checkout} workspaceName={workspace.name} />}
+
       {!readOnly && checkout.status !== 'cancelled' && (
         <div className="button-row">
-          <Link className={`button ${checkout.status === 'open' ? 'button--primary' : 'button--secondary'}`} to={`${base}/documents/${encodeURIComponent(checkout.documentId)}/transcribe`}>
+          {canPrint(checkout) && (
+            <Link className={`button ${checkout.status === 'open' ? 'button--primary' : 'button--secondary'}`} to={`${base}/scanner`}>
+              <ScanLine aria-hidden="true" />
+              {t.documents.scan}
+            </Link>
+          )}
+          <Link className="button button--secondary" to={`${base}/documents/${encodeURIComponent(checkout.documentId)}/transcribe`}>
             <PenLine aria-hidden="true" />
             {t.documents.transcribe}
           </Link>
@@ -173,6 +191,53 @@ export function DocumentPage() {
       )}
       {cancelling && <CancelDialog checkout={checkout} onClose={() => setCancelling(false)} />}
     </div>
+  );
+}
+
+/** Printable PDF of the checkout, generated on this device when asked for. */
+function PrintCard({ checkout, workspaceName }: { checkout: DocumentCheckout; workspaceName: string }) {
+  const { t, f } = useI18n();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<AppError | null>(null);
+  const printable = canPrint(checkout);
+  const download = async () => {
+    setBusy(true);
+    setError(null);
+    const result = await documentPdf(checkout, workspaceName);
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    savePdf(result.value, checkout);
+    toast(format(t.documents.pdfReady, { id: shortId(checkout.documentId) }), 'success');
+  };
+  return (
+    <section className="card" aria-labelledby="doc-print">
+      <h2 id="doc-print" className="card__title">
+        <Printer aria-hidden="true" />
+        {t.documents.downloadPdf}
+      </h2>
+      {printable ? (
+        <>
+          <p className="muted">{t.documents.printHint}</p>
+          {error && (
+            <Notice tone="error" role="alert">
+              {f.error(error)}
+            </Notice>
+          )}
+          <div className="button-row">
+            <button type="button" className="button button--secondary" onClick={download} disabled={busy} data-testid="download-pdf">
+              <Download aria-hidden="true" />
+              {busy ? t.documents.preparingPdf : t.documents.downloadPdf}
+            </button>
+          </div>
+        </>
+      ) : (
+        <Notice tone="warning">{format(t.documents.pdfTooMany, { max: MAX_PRINTABLE_ITEMS })}</Notice>
+      )}
+    </section>
   );
 }
 

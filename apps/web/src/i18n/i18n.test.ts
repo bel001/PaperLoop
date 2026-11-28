@@ -4,6 +4,7 @@ import { UNIT_CODES, ADD_REASONS, REMOVE_REASONS } from '@paperloop/core';
 import { en } from './en.ts';
 import { es } from './es.ts';
 import { createFormatters } from './messages.ts';
+import type { AppErrorCode } from '../storage/errors.ts';
 
 function leafPaths(value: unknown, prefix = ''): string[] {
   if (typeof value === 'string') return [prefix];
@@ -45,7 +46,9 @@ test('every error code the app can produce has a message in both languages', () 
     'merge.notReady', 'resolution.unknownChange', 'resolution.invalidAction', 'resolution.amountInvalid',
     'resolution.amountExceedsRequest', 'resolution.reasonRequired', 'resolution.insufficientStock', 'resolution.invalidChoice',
     'resolution.tooLarge', 'storage.unavailable', 'storage.failed',
-  ] as const;
+    'scan.evidence', 'scan.mismatch', 'qr.notFound', 'qr.format', 'qr.template', 'qr.mismatch', 'image.empty', 'image.unsupported',
+    'image.tooLarge', 'geometry.degenerate', 'pdf.tooManyItems', 'pdf.linesMismatch', 'pdf.failed',
+  ] as const satisfies readonly AppErrorCode[];
   for (const code of codes) {
     const [group, key] = code.split('.') as [string, string];
     for (const d of [en, es]) assert.ok((d.errors as unknown as Record<string, Record<string, string>>)[group]?.[key], code);
