@@ -1,0 +1,93 @@
+name: Validate release artifacts
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PAPERLOOP_BUILD_ID: ${{ github.sha }}
+      ASTRO_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1; node24
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0; node24
+        with:
+          node-version: '24'
+      - name: Frozen install without dependency scripts
+        run: |
+          npm install --global corepack@0.35.0 --ignore-scripts
+          corepack enable
+          corepack pnpm --version
+          corepack pnpm install --frozen-lockfile
+      - name: Source and artifact policy scan
+        run: node scripts/check-repository.mjs
+      - name: Original audit reports and explicit disposition
+        shell: bash
+        run: |
+          mkdir -p .tmp/phase07/ci
+          set +e
+          corepack pnpm audit --prod --json > .tmp/phase07/ci/audit-prod.json
+          prod_exit=$?
+          corepack pnpm audit --dev --json > .tmp/phase07/ci/audit-dev.json
+          dev_exit=$?
+          set -e
+          printf '{"production":%s,"development":%s}\n' "$prod_exit" "$dev_exit" > .tmp/phase07/ci/audit-exits.json
+          test "$prod_exit" -eq 0
+          test "$dev_exit" -le 1
+          node scripts/audit-policy.mjs .tmp/phase07/ci/audit-prod.json .tmp/phase07/ci/audit-dev.json
+      - name: Full validation, both builds, positive precache control and twelve injected failures
+        run: corepack pnpm validate
+      - name: Install Chromium system dependencies on disposable CI runner
+        run: corepack pnpm exec playwright install --with-deps chromium
+      - name: Production acceptance and full browser restart
+        run: corepack pnpm exec playwright test --config apps/web/acceptance/playwright.config.mjs
+      - name: Runtime membership proof (separate instrumented output)
+        run: node apps/web/acceptance/check-browser-bundle.mjs
+      - name: Verify final SHA artifact and license inventory
+        run: node scripts/verify-distribution.mjs
+      - name: Prepare static host controls and release manifests
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          CI_RUN_ID: ${{ github.run_id }}
+        run: |
+          node scripts/prepare-pages.mjs apps/web/dist web
+          node scripts/prepare-pages.mjs apps/landing/dist landing
+          node scripts/release-manifest.mjs create apps/web/dist web "$PAPERLOOP_BUILD_ID" "$CI_RUN_ID"
+          node scripts/release-manifest.mjs create apps/landing/dist landing "$PAPERLOOP_BUILD_ID" "$CI_RUN_ID"
+          node apps/web/scripts/check-precache.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2; node24
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: paperloop-web-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apps/web/dist/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2; node24
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: paperloop-landing-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apps/landing/dist/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2; node24
+        if: always()
+        with:
+          name: validation-evidence-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          # An allowlist: never upload profiles, full temp directories, exports or tokens.
+          path: |
+            .tmp/phase07/ci/*.json
+            .tmp/phase07/playwright-report.json
+            .tmp/phase07/playwright-results/**/attachments/*
+          if-no-files-found: warn
+          retention-days: 14

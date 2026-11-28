@@ -18,7 +18,7 @@
     "preview:web": "node scripts/pnpm.mjs --filter @paperloop/web run preview",
     "build": "node scripts/pnpm.mjs --recursive run build && node scripts/verify-distribution.mjs",
     "typecheck": "node scripts/pnpm.mjs --recursive run typecheck",
-    "test": "node scripts/pnpm.mjs --recursive run test",
+    "test": "node scripts/pnpm.mjs --recursive run test && node --test scripts/release-policy.test.mjs",
     "validate": "node scripts/pnpm.mjs run typecheck && node scripts/pnpm.mjs run test && node scripts/pnpm.mjs run build",
     "test:offline": "node scripts/pnpm.mjs exec playwright test --config apps/web/acceptance/playwright.config.mjs"
   },
