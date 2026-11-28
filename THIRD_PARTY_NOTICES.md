@@ -62,6 +62,37 @@ New transitive packages: `@pdf-lib/standard-fonts` 1.0.0 (MIT), `@pdf-lib/upng` 
 
 `jsqr` is Apache-2.0, unmodified, and has no `NOTICE` file. Its license text must be included with deployments, together with the other notices required before deployment (see [docs/deployment.md](docs/deployment.md)). The PDF uses only the 14 standard PDF fonts (Helvetica, Courier), which are referenced by name and not embedded.
 
+## Direct dependencies (Phase 06)
+
+Versions and licenses verified on npm on 2026-11-28. None of them runs an install script (0 packages with `requiresBuild` in the lockfile after the change).
+
+| Package | Version | License | Used by | Ships in built output |
+| --- | --- | --- | --- | --- |
+| [workbox-window](https://github.com/GoogleChrome/workbox) | 7.4.1 | MIT | `apps/web`: registers the offline worker and reports its state | Yes, a small chunk of the app bundle (about 5.5 KiB) |
+| [vite-plugin-pwa](https://github.com/vite-pwa/vite-plugin-pwa) | 2.0.0 | MIT | `apps/web` (dev): web app manifest, worker build (`injectManifest`), registration helper | Only its registration helper, bundled with `workbox-window` |
+| [workbox-build](https://github.com/GoogleChrome/workbox) | 7.4.1 | MIT | `apps/web` (dev): builds `sw.js` and its precache list | No |
+| [workbox-core](https://github.com/GoogleChrome/workbox), [workbox-precaching](https://github.com/GoogleChrome/workbox), [workbox-routing](https://github.com/GoogleChrome/workbox) | 7.4.1 | MIT | `apps/web` (dev): imported by `src/sw.ts` | Yes, bundled into `sw.js` (about 18.6 KiB) |
+| [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas) | 1.2.1 | MIT | `apps/web` (dev): renders synthetic test photos in Node for the offline acceptance | No |
+
+`@napi-rs/canvas` was already in the lockfile as an optional dependency of `pdfjs-dist` (Phase 05); Phase 06 only makes it a direct development dependency.
+
+The build-time tree of `vite-plugin-pwa` and `workbox-build` added about 329 lockfile entries (443 → 772), mostly Babel, Rollup, Terser, Ajv, and `glob`. None of them ships in the app. Licenses of the 305 installed new packages: MIT 272, ISC 12, BlueOak-1.0.0 7, Apache-2.0 5, BSD-2-Clause 4, BSD-3-Clause 3, CC-BY-4.0 1 (`caniuse-lite`, browser support data), MIT OR CC0-1.0 1. The remaining 24 entries are Rollup platform binaries for other operating systems, not installed on the verification machine; they are published under MIT with Rollup.
+
+`rollup` is pinned with `overrides: { 'workbox-build>rollup': 4.68.8 }` in `pnpm-workspace.yaml`. The newest version, 4.68.9, was published less than 24 hours before installation, so its platform binaries failed the repository's `minimumReleaseAge` rule. 4.68.8 is older than seven days. The age rule and the build-script policy are unchanged, and there is no `minimumReleaseAgeExclude` entry.
+
+Security audit repeated on 2026-11-28: `corepack pnpm audit --prod --json` exits 0 with no known advisories; `corepack pnpm audit --dev --json` exits 1 with the two moderate advisories below. The complete dependency tree is **not vulnerability-free**.
+
+| Installed dependency | Exact advisory identifiers | Affected / patched versions (audit response) | Scope and risk |
+| --- | --- | --- | --- |
+| `glob@11.1.0` | npm `1244013`; [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4); CWE-400 | `>=9.0.0 <=14.0.1` / `>=14.0.2` | Build-time filesystem traversal can continue after AbortSignal cancellation, consuming resources |
+| `minimatch@10.2.6` | npm `1244623`; [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249); CWE-405 | `>=7.0.0 <11.0.1` / `>=11.0.1` | Build-time denial of service through globparts amplification |
+
+Both are reached through `apps/web -> workbox-build -> glob -> minimatch` (and through `vite-plugin-pwa -> workbox-build`). They operate on the build output with fixed repository-controlled patterns, rather than browser input. A production dependency audit alone does not prove bundle membership: the Phase 06 release check additionally inspected application and service-worker source maps, confirming that `glob`, `minimatch`, and `workbox-build` are absent while the Workbox runtime modules are present. Reproduce with `node apps/web/acceptance/check-browser-bundle.mjs` once the acceptance tooling commit is included. Build resource-exhaustion risk remains; the deployed runtime has no exposure to these two packages in this checked build.
+
+The owner explicitly declined additional `glob` or `minimatch` overrides. [Workbox #3599](https://github.com/GoogleChrome/workbox/issues/3599) records the unsupported fixed-major dependency ranges; [Workbox #3594](https://github.com/GoogleChrome/workbox/issues/3594) reports an empty Linux precache after forcing an incompatible `minimatch` major under `glob` 11. Preserve the lockfile and the sole authorized Rollup 4.68.8 override, `allowBuilds: {}`, and the default `strictDepBuilds` and `minimumReleaseAge` policies.
+
+Pending: review compatible Workbox / PWA-plugin releases against these exact advisory IDs, without bypassing pnpm security policies. Phase 07 must run a frozen install, production build, precache completeness check, and its fault tests on Linux CI before deployment or any dependency-policy reconsideration. No Linux CI result is claimed in Phase 06.
+
 ## Fonts (Phase 01, bundled in both apps)
 
 The font files are included in `packages/brand/fonts/` and shipped in both apps' built output. Each family is licensed under the **SIL Open Font License 1.1**. The license text, with the copyright notice, is distributed next to the files, as the OFL requires. None of the families declares a Reserved Font Name. The files are unmodified Latin-subset variable WOFF2 builds of the Google Fonts versions, obtained from Fontsource 5.3.0 (`@fontsource-variable/*`, OFL-1.1). The license texts are copied from `github.com/google/fonts`.
@@ -90,6 +121,12 @@ To regenerate the full list: `corepack pnpm licenses list -r`.
 ### Known prerelease in the dependency tree
 
 `get-tsconfig@5.0.0-beta.6`, reached through `@paperloop/landing → astro@7.4.13 → get-tsconfig@5.0.0-beta.6`. Astro pins this exact version, so PaperLoop cannot choose another one. It runs only at build time to read `tsconfig.json` files, and it does not ship in the built site. The risk is limited to build-time bugs, which would appear as failing builds. It is MIT licensed.
+
+Phase 06 adds build-time prereleases in the `apps/web` tree, none of which ships in the app:
+
+- `@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1` (MIT), required by `workbox-build@7.4.1`, which pins it. `vite-plugin-pwa` runs it while bundling `sw.js`.
+- `gensync@1.0.0-beta.2` (MIT), required by `@babel/core`, used by `workbox-build`.
+- `@babel/plugin-proposal-private-property-in-object@7.21.0-placeholder-for-preset-env.2` and `@babel/preset-modules@0.1.6-no-external-plugins` (MIT). These are version labels that Babel publishes on purpose, used by `@babel/preset-env`.
 
 ## Future assets: attribution rules
 

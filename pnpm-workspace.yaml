@@ -8,6 +8,13 @@ catalog:
 
 # Write exact versions to package.json files.
 savePrefix: ''
+# Phase 06: workbox-build (build time only) depends on rollup ^4.53.3. The newest
+# release, 4.68.9, was published less than 24 hours before the install, which
+# the default minimumReleaseAge rejects. Pin only workbox-build's rollup to the
+# previous patch release (published 2026-11-21, more than 7 days earlier) instead
+# of excluding anything from the age check. Revisit when 4.68.9 is old enough.
+overrides:
+  'workbox-build>rollup': 4.68.8
 
 # Dependency build scripts are denied unless reviewed and listed here.
 # strictDepBuilds and minimumReleaseAge keep their secure pnpm defaults.
