@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { appendFileSync } from 'node:fs';
+import { verifyRun, verifyArtifact } from './release-policy.mjs';
+const repository='bel001/PaperLoop';
+assert.equal(process.env.GITHUB_REPOSITORY,repository);
+assert.equal(process.env.GITHUB_REF,'refs/heads/main');
+assert.equal(process.env.GITHUB_EVENT_NAME,'workflow_dispatch');
+const sha=process.env.APPROVED_SHA;const runId=process.env.CI_RUN_ID;const app=process.env.RELEASE_APP;
+assert(/^[a-f0-9]{40}$/.test(sha),'Approved full SHA required');assert(/^\d+$/.test(runId),'Numeric trusted run ID required');assert(['web','landing'].includes(app));
+const api=async(path)=>{
+ const response=await fetch(`https://api.github.com/repos/${repository}/${path}`,{headers:{Authorization:`Bearer ${process.env.GITHUB_TOKEN}`,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
+ assert(response.ok,`GitHub provenance request failed: ${response.status}`);return response.json();
+};
+const run=await api(`actions/runs/${runId}`);
+const workflow=await api(`actions/workflows/${run.workflow_id}`);verifyRun(run,workflow,{repository,sha,runId});
+const artifacts=await api(`actions/runs/${runId}/artifacts?per_page=100`);
+assert(Number.isSafeInteger(run.run_attempt)&&run.run_attempt>0,'Missing CI attempt identity');
+const attempt=String(run.run_attempt);
+const artifact=verifyArtifact(artifacts,{repository,sha,runId,app,attempt});
+appendFileSync(process.env.GITHUB_OUTPUT,`artifact_id=${artifact.id}\nartifact_digest=${artifact.digest}\nrun_attempt=${attempt}\n`);
+console.log(`Verified trusted push run ${runId}, workflow ${workflow.id}, approved SHA and artifact ${artifact.id}`);
