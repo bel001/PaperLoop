@@ -1,0 +1,23 @@
+{
+  "name": "@paperloop/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "PaperLoop domain model: inventory operations, immutable revisions, validation, and workspace exchange.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "fast-check": "4.11.0",
+    "typescript": "catalog:"
+  }
+}

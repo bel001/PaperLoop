@@ -23,6 +23,16 @@ PaperLoop's own code is licensed under the [MIT License](LICENSE). It uses the t
 | [opentype.js](https://github.com/opentypejs/opentype.js) | 2.0.0 | MIT | `packages/brand` asset generator (dev) | No |
 | [@fontsource/space-grotesk](https://github.com/fontsource/font-files), [@fontsource/inter](https://github.com/fontsource/font-files), [@fontsource/jetbrains-mono](https://github.com/fontsource/font-files) | 5.3.0 | OFL-1.1 | `packages/brand` asset generator (dev): static weights used to outline text | No. The outlines appear in the logo artwork |
 
+## Direct dependencies (Phase 03)
+
+Versions and licenses verified on npm on 2026-11-28. None of them runs an install script.
+
+| Package | Version | License | Used by | Ships in built output |
+| --- | --- | --- | --- | --- |
+| [fast-check](https://github.com/dubzzz/fast-check) | 4.11.0 | MIT | `packages/core` (dev) | No |
+
+New transitive package: `pure-rand` 8.4.2 (MIT) through `fast-check`.
+
 ## Fonts (Phase 01, bundled in both apps)
 
 The font files are included in `packages/brand/fonts/` and shipped in both apps' built output. Each family is licensed under the **SIL Open Font License 1.1**. The license text, with the copyright notice, is distributed next to the files, as the OFL requires. None of the families declares a Reserved Font Name. The files are unmodified Latin-subset variable WOFF2 builds of the Google Fonts versions, obtained from Fontsource 5.3.0 (`@fontsource-variable/*`, OFL-1.1). The license texts are copied from `github.com/google/fonts`.
