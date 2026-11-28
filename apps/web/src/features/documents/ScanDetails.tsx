@@ -3,7 +3,7 @@ import { PenLine, ScanLine } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider.tsx';
 import { Badge, type BadgeTone } from '../../ui/Page.tsx';
 
-const QUALITY_TONES: Record<ScanEvidence['quality'], BadgeTone> = { good: 'ok', check: 'low', poor: 'out' };
+export const QUALITY_TONES: Record<ScanEvidence['quality'], BadgeTone> = { good: 'ok', check: 'low', poor: 'out' };
 
 /** "Manual transcription" or "Scanned", always with an icon and text. */
 export function EntryBadge({ method }: { method: EntryMethod }) {

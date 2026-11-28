@@ -55,5 +55,6 @@ PaperLoop ships in **English (`en`, default)** and **Spanish (`es`)**. Spanish i
 | Offline use | Uso sin conexión |
 | Update (new app version) | Actualización |
 | Reload | Recargar |
+| Timeline (of a document) | Cronología |
 
 Add new terms here before using them in the UI.

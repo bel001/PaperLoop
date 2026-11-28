@@ -13,6 +13,7 @@ import { Dialog } from '../../ui/Dialog.tsx';
 import { Badge, Loading, Notice, PageHeader } from '../../ui/Page.tsx';
 import { useToast } from '../../ui/Toasts.tsx';
 import { describeChange, describeOutcome } from './describe.ts';
+import { DocumentTimeline } from './DocumentTimeline.tsx';
 import { shortId } from './lookup.ts';
 import { canPrint, documentPdf, savePdf } from './print.ts';
 import { EntryBadge, ScanDetails } from './ScanDetails.tsx';
@@ -91,6 +92,8 @@ export function DocumentPage() {
           )}
         </dl>
       </section>
+
+      <DocumentTimeline checkout={checkout} submission={submission} processing={merge ?? undefined} base={base} />
 
       <section className="section" aria-labelledby="doc-lines">
         <h2 id="doc-lines" className="section-title">

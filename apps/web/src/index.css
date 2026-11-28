@@ -2147,3 +2147,24 @@ body {
 .offline-banner__actions .button:disabled {
   cursor: not-allowed;
 }
+/* ---------- Document timeline (read-only) ---------- */
+.doc-timeline {
+  list-style: none;
+  margin: 0 0 var(--pl-space-3);
+  padding: 0;
+  display: grid;
+  gap: var(--pl-space-3);
+}
+.doc-timeline li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--pl-space-1) var(--pl-space-3);
+  padding-inline-start: var(--pl-space-3);
+  border-inline-start: var(--pl-border-width-strong) solid var(--pl-color-border-strong);
+}
+.doc-timeline time {
+  color: var(--pl-color-text-muted);
+  font-size: 0.875rem;
+  min-inline-size: 0;
+}
