@@ -19,7 +19,7 @@ PaperLoop se desarrolla para el hackathon Kiroween 2026 (categoría Frankenstein
 
 ## Estado
 
-**Fase 03: espacio de trabajo de inventario.** La aplicación (`apps/web`) ya gestiona espacios de trabajo de inventario en el navegador: artículos, entradas y salidas de stock con motivo, una revisión inmutable por cada cambio, historial, consulta de revisiones anteriores en solo lectura, y exportación e importación JSON validadas, en inglés y español. Los datos se guardan solo en este navegador (IndexedDB). **No se sincronizan** y no hay servidor. Los documentos impresos, el escaneo y la conciliación están **planificados, todavía no implementados**. Aún no hay un despliegue público.
+**Fase 04: ramas físicas y motor de conciliación.** La aplicación (`apps/web`) gestiona espacios de inventario con una revisión inmutable por cada cambio. Los documentos físicos salen de una revisión (cada uno es una rama con su propio ID). Los documentos devueltos se cargan por **transcripción manual**, se revisan en lotes con detección de conflictos a tres bandas que respeta el stock, y se concilian en una nueva revisión que conserva los pedidos originales, las decisiones y los documentos de origen. Los datos se guardan solo en este navegador (IndexedDB). **No se sincronizan** y no hay servidor. La impresión, los códigos QR y el escaneo están **planificados, todavía no implementados** (Fase 05). Aún no hay un despliegue público.
 
 | Capacidad | Estado |
 | --- | --- |
@@ -34,9 +34,10 @@ PaperLoop se desarrolla para el hackathon Kiroween 2026 (categoría Frankenstein
 | Exportación JSON versionada e importación validada (nunca reemplaza datos existentes) | Implementado |
 | Interfaz de la aplicación en inglés y español, temas claro y oscuro | Implementado |
 | Sincronización entre dispositivos o usuarios | No disponible (los datos quedan en este navegador) |
-| Motor de conciliación y detección de conflictos | Planificado (Fase 04) |
+| Documentos físicos como ramas, transcripción manual, envío idempotente | Implementado (Fase 04) |
+| Conciliación a tres bandas con reglas de stock, revisión de conflictos, asignaciones, procedencia | Implementado (Fase 04) |
 | Generación de PDF y QR, escaneo, visión por computadora | Planificado (Fase 05) |
-| Interfaz de resolución de conflictos, PWA sin conexión | Planificado (Fase 06) |
+| PWA completa sin conexión | Planificado (Fase 06) |
 
 ## Requisitos previos
 
@@ -73,7 +74,7 @@ Ejecútalos desde la raíz del repositorio:
 | `corepack pnpm preview:landing` | Sirve el sitio de marketing compilado |
 | `corepack pnpm preview:web` | Sirve la aplicación compilada (http://localhost:4173/) |
 | `corepack pnpm typecheck` | Verifica los tipos de todos los workspaces |
-| `corepack pnpm test` | Ejecuta las pruebas de los workspaces (marca, simulación, traducciones) |
+| `corepack pnpm test` | Ejecuta las pruebas de los workspaces (dominio, propiedades de conciliación, persistencia, marca, simulación, traducciones) |
 | `corepack pnpm validate` | Verifica tipos, ejecuta pruebas y compila. Termina con error si algo falla |
 
 ## Estructura del repositorio

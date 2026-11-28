@@ -12,6 +12,9 @@ The PaperLoop domain model in pure TypeScript. It has no DOM, React, storage, or
 | `summary.ts` | Dashboard figures. Totals are grouped per unit, never mixed |
 | `exchange.ts` | Versioned export format, validation by replay, and remapping for "import as a copy" |
 | `canonical.ts` | Canonical JSON and deep equality |
+| `documents.ts` | Physical document checkouts, lifecycle, submission validation and normalization, idempotent intake, fingerprints |
+| `merge.ts` | Three-way merge planning for a review batch, conflicts, decisions, resolution issues, the merge operation |
+| `provenance.ts` | The `merge.applied` operation: sources, outcomes, effects, and their consistency checks for replay |
 
 ```sh
 corepack pnpm --filter @paperloop/core test       # unit and property tests (fast-check, fixed seed)

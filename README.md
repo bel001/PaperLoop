@@ -17,7 +17,7 @@ PaperLoop is built for the Kiroween 2026 hackathon (Frankenstein category).
 
 ## Status
 
-**Phase 03: core inventory workspace.** The application (`apps/web`) now manages inventory workspaces in the browser: items, stock additions and removals with reasons, an immutable revision for every change, history, read-only inspection of past revisions, and validated JSON export and import, in English and Spanish. Data lives only in this browser (IndexedDB). It is **not synced** and there is no server. Printed documents, scanning, and merging are **planned, not implemented yet**. There is no public deployment yet.
+**Phase 04: physical branches and merge engine.** The application (`apps/web`) manages inventory workspaces with an immutable revision for every change. Physical documents are checkouts of a revision (each one a branch with its own ID). Returned documents are entered by **manual transcription**, reviewed in batches with three-way, inventory-aware conflict detection, and merged into a new revision that keeps the original requests, the decisions, and the source documents. Data lives only in this browser (IndexedDB). It is **not synced** and there is no server. Printing, QR codes, and scanning are **planned, not implemented yet** (Phase 05). There is no public deployment yet.
 
 | Capability | Status |
 | --- | --- |
@@ -32,9 +32,10 @@ PaperLoop is built for the Kiroween 2026 hackathon (Frankenstein category).
 | Versioned JSON export and validated import (never replaces existing data) | Implemented |
 | English and Spanish application interface, light and dark themes | Implemented |
 | Sync between devices or users | Not available (data stays in this browser) |
-| Merge engine and conflict detection | Planned (Phase 04) |
+| Physical documents as branches, manual transcription, idempotent submission | Implemented (Phase 04) |
+| Three-way merge with stock rules, conflict review, allocations, provenance | Implemented (Phase 04) |
 | PDF and QR generation, scanning, computer vision | Planned (Phase 05) |
-| Conflict resolution UI, offline PWA | Planned (Phase 06) |
+| Complete offline PWA | Planned (Phase 06) |
 
 ## Prerequisites
 
@@ -71,7 +72,7 @@ Run from the repository root:
 | `corepack pnpm preview:landing` | Serve the built marketing site |
 | `corepack pnpm preview:web` | Serve the built application (http://localhost:4173/) |
 | `corepack pnpm typecheck` | Type-check all workspaces |
-| `corepack pnpm test` | Run workspace tests (brand, simulation, translations) |
+| `corepack pnpm test` | Run workspace tests (domain, merge properties, persistence, brand, simulation, translations) |
 | `corepack pnpm validate` | Type-check, test, and build. Exits non-zero on any failure |
 
 ## Repository layout

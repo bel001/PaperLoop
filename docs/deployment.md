@@ -42,4 +42,4 @@ These are blocking requirements. Do not publish `apps/web` until each one is don
 
 | Task | Current measurement |
 | --- | --- |
-| Reduce the initial JavaScript bundle below Vite's 500 KB warning, for example by splitting routes with dynamic `import()` | 522.2 KB minified, 161.6 KB gzip in one chunk (Phase 03, local build). Most of it is React DOM, React Router, and Dexie. Vite prints a chunk-size warning on every build |
+| Reduce the initial JavaScript bundle below Vite's 500 KB warning, for example by splitting routes with dynamic `import()` | 608.1 KB minified, 183.0 KB gzip in one chunk (Phase 04, local build; 522.2 KB and 161.6 KB in Phase 03). Most of it is React DOM, React Router, and Dexie. Vite prints a chunk-size warning on every build |

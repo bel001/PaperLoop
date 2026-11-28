@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 03 (core inventory workspace). This document describes what exists now and marks planned parts explicitly.
+Status: Phase 04 (physical branches and merge engine). This document describes what exists now and marks planned parts explicitly.
 
 ## Monorepo
 
@@ -25,7 +25,7 @@ graph TD
 | `apps/landing` | Implemented (Phase 02) | Bilingual marketing website (en at `/`, es at `/es/`) with an interactive concept simulation. Astro 7 static output, no UI framework |
 | `apps/web` | Implemented (Phase 03) | The PaperLoop application: inventory workspaces with revisions, stored in IndexedDB. React 19, Vite 8, React Router, Dexie. Offline-first PWA planned (Phase 06) |
 | `packages/brand` | Implemented (Phase 01) | Design tokens, self-hosted fonts, contrast tests, approved logo family, icons, social images. Used by both apps via `workspace:*` |
-| `packages/core` | Implemented (Phase 03) | Pure TypeScript domain model: IDs, quantities, units, operations, revisions, summaries, export format. No DOM, React, storage, or translated text |
+| `packages/core` | Implemented (Phases 03–04) | Pure TypeScript domain model: IDs, quantities, units, operations, revisions, summaries, document checkouts, submissions, three-way merge planning, provenance, export format. No DOM, React, storage, or translated text |
 | `packages/*` (others) | Planned | Shared libraries, see [`packages/README.md`](../packages/README.md) |
 | `marketing/` | Brand guidelines (Phase 01) | Brand and launch materials, never imported by apps |
 | `docs/` | Implemented | Technical docs (English) and user docs (`en/`, `es/`) |
@@ -68,8 +68,8 @@ Logos are imported from `@paperloop/brand/logo/*`. Favicons and app icons are se
 | Workspace | What the tests cover |
 | --- | --- |
 | `packages/brand` | WCAG contrast, product identity, generated assets |
-| `packages/core` | Domain rules, the reference scenario, export validation, and fast-check properties P1–P5, P9, P10 (seed `20261128`) |
-| `apps/web` | Persistence on `fake-indexeddb` (atomic commits, stale writes, two connections as two tabs, injected faults, import without replacement, P6–P8), dictionary parity, filters, form validation |
+| `packages/core` | Domain rules, the reference scenarios, export validation, fast-check properties P1–P5, P9, P10 (seed `20261128`), and the merge engine: conflict codes, resolutions, idempotency, replay tampering, export v2, and properties P11–P17 (seed `20261204`; P17 forges fingerprints to prove duplicates are decided by canonical content) |
+| `apps/web` | Persistence on `fake-indexeddb` (atomic commits, stale writes, two connections as two tabs, injected faults, import without replacement, P6–P8), the version 1 to 2 migration from a Phase 03 fixture, a failed upgrade, atomic and concurrent merge confirmations, deletion without orphans, six-table snapshots around every failed, stale, duplicate, and invalid operation, property P18, dictionary parity, filters, form validation |
 | `apps/landing` | Simulation model, dictionary parity |
 
 ## Domain model (`packages/core`, Phase 03)
@@ -112,6 +112,46 @@ Import never replaces data. A file whose workspace ID or revision IDs already ex
 
 Language, theme, and the last opened workspace are preferences in `localStorage` (`paperloop.locale`, `paperloop.theme`, `paperloop.lastWorkspace`), never in workspace data. Nothing is sent to a server and nothing is synced.
 
+## Physical branches and merging (Phase 04)
+
+Spec: [`.kiro/specs/physical-branch-merge-engine/`](../.kiro/specs/physical-branch-merge-engine/). Modules in `packages/core`: `documents.ts` (checkouts, submissions, idempotency), `merge.ts` (planning and decisions), `provenance.ts` (the `merge.applied` operation and its validation).
+
+```mermaid
+graph LR
+  R1["Revision #1"] -->|checkout| A["Document A (branch)"]
+  R1 -->|checkout| B["Document B (branch)"]
+  R1 --> R2["Revision #2 (digital change)"]
+  A -->|manual transcription| S["Review batch"]
+  B -->|manual transcription| S
+  R2 --> S
+  S -->|confirmed decisions| R3["Revision #3 (merge.applied)"]
+```
+
+- **Checkout**: document ID (`doc_`), branch ID (`br_`), base revision and sequence, schema version 1, language, the selected items with an immutable copy of their base values, and a status (`open → submitted → merged | rejected`, or `open → cancelled`). The base must belong to the workspace and must not be newer than its current revision.
+- **Submission**: the document identity repeated, plus explicit changes: `withdraw` and `add` (deltas) and `set` of `name` or `minimum` (absolute). Units and SKUs cannot change on paper. Every payload is validated against its checkout; text is normalized and changes are sorted before comparison, so the same paper transcribed in another order is the same submission. One submission per document: an identical payload is a duplicate with no write; a different one is `submission.payloadMismatch`. The decision compares the full canonical payload, never the fingerprint. The FNV-1a fingerprint is shown to people and checked on import to detect damage; it is not proof of authenticity.
+- **Planning** (`planMerge`, pure): per item, documents sorted by ID, so order never matters. Withdrawals are checked against the current quantity (`stock.combinedInsufficient` for several documents, `stock.insufficientCurrent` for one). Additions are applied after withdrawals and never count as available in the same batch (conservative policy: received stock is not verified until merged). Field edits are three-way: equal to the printed or current value is a no-op; a single paper change with no digital change is accepted; anything else is `field.divergent` and needs an explicit choice. Archived or missing items can only be rejected. Malformed input (`batch.*`, `document.*`, `base.notAncestor`, `workspace.archived`) is reported apart from actionable conflicts.
+- **Decisions** are stored in `resolutions`, apart from the immutable submissions: accept, allocate (0 to the requested amount; 0 needs a reason), reject with a reason, or choose a field value. Allocations can be partial and need not use all stock, but never exceed the current quantity in total.
+- **Commit**: `confirmMerge(batchId, expectedRevisionId, decisions)` runs in one transaction over the six tables. It rechecks the workspace, the expected revision (`merge.stale`), the batch status, and every document, recomputes the plan from stored data, and only if it is ready writes the merge revision, the pointer, the resolution, the batch, and the document statuses.
+- **Revision**: `merge.applied` records the batch ID, every source (document, branch, base revision, fingerprint, entry method, note, original changes, and one outcome per change), and the aggregated effects per item. The parent is the previous digital revision. Replay validates that outcomes match their changes, that effects equal the aggregated outcomes, and that stock stays within bounds. The history is validated on import but is not tamper-proof: anyone who can edit the browser's storage or an export file can rewrite it consistently.
+
+### Storage (Dexie schema version 2)
+
+| Table | Primary key | Indexes |
+| --- | --- | --- |
+| `workspaces`, `revisions` | unchanged from version 1 | unchanged |
+| `checkouts` | `documentId` | `workspaceId`, `&branchId` |
+| `submissions` | `documentId` | `workspaceId` |
+| `batches` | `id` | `workspaceId` |
+| `resolutions` | `batchId` | `workspaceId` |
+
+Version 2 only adds tables, so version 1 records are never rewritten. A test opens a genuine Phase 03 database (fixture generated by the Phase 03 repository) and checks that every record is unchanged. If an upgrade fails, IndexedDB rolls the version change back: a test injects a failure and checks that the database stays at version 1 with all its data. The app shows `storage.upgradeFailed` and never deletes or resets a database. A schema test fails if a workspace-owned table lacks the `workspaceId` index that permanent deletion relies on.
+
+Backup before upgrades: export every workspace from **Workspaces → Export** (one JSON file each, with history and documents) and keep the files. Any browser can import them; existing data is never replaced. See the [user guide](en/README.md).
+
+### Export version 2
+
+Exports add `documents: { checkouts, submissions, batches, resolutions }`. Version 1 files still import (with no documents). Import validates, in order: shape, the revision chain and the replay of every operation (snapshots are never trusted), then the documents: base snapshots, fingerprints, statuses, and that each merge source refers to exactly one merged document whose stored submission it repeats unchanged. Import as a copy remaps workspace, revision, operation, document, branch, and batch IDs everywhere, including decision keys, and recomputes fingerprints. Printed papers belong to the original workspace, not to the copy.
+
 ## Application structure (`apps/web`, Phase 03)
 
 | Path | Contents |
@@ -122,7 +162,7 @@ Language, theme, and the last opened workspace are preferences in `localStorage`
 | `src/i18n/` | Typed `en`/`es` dictionaries, provider, `Intl` formatters |
 | `src/ui/` | Dialog (native `<dialog>`), field, toasts, page header, notices |
 
-Routes: `/workspaces`, `/settings`, `/w/:id` (overview), `/w/:id/inventory`, `/w/:id/history`, `/w/:id/history/:revisionId`, `/w/:id/documents`, `/w/:id/scanner`, `/w/:id/conflicts` (planned pages with no actions), `/w/:id/more` (mobile).
+Routes: `/workspaces`, `/settings`, `/w/:id` (overview), `/w/:id/inventory`, `/w/:id/documents`, `/w/:id/documents/:documentId`, `/w/:id/documents/:documentId/transcribe`, `/w/:id/conflicts` (review batch), `/w/:id/history` (branch graph and revisions), `/w/:id/history/:revisionId` (read-only, with provenance for merges), `/w/:id/scanner` (planned page with no actions), `/w/:id/more` (mobile).
 
 ## Marketing site (Phase 02)
 
@@ -142,7 +182,7 @@ Routes: `/workspaces`, `/settings`, `/w/:id` (overview), `/w/:id/inventory`, `/w
 ## Planned architecture (not implemented)
 
 - **Offline-first app (Phase 06):** service worker and web app manifest. IndexedDB persistence exists since Phase 03.
-- **Version control (Phase 04):** document checkouts, change extraction, conflict detection, and human-resolved merges in `packages/core`, on top of the Phase 03 revisions.
+- **Change extraction (Phase 05):** scanning a document will produce the same `SubmissionPayload` that manual transcription produces today, with `entryMethod: 'scan'`. Checkouts, merging, and provenance (Phase 04) do not change.
 - **Paper round-trip (Phase 05):** PDF and QR generation in `packages/documents`, scanning and recognition in `packages/vision`.
 
 - **Deployment (Phase 07):** each app deployed separately as a static site. HTTPS is required for the app's service worker.

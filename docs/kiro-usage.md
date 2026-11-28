@@ -132,6 +132,28 @@ A layout sweep covered 7 pages at 1440, 1280, 768, 390, and 360 px, in English a
 
 Measured: the production JavaScript bundle is 522.2 KB minified, 161.6 KB gzip, mostly React DOM, React Router, and Dexie. Vite warns above 500 KB; reducing it is a Phase 07 task in [deployment.md](deployment.md). No Lighthouse run was made.
 
+## Phase 04: physical branches and merge engine
+
+### Spec and consistency review
+
+`.kiro/specs/physical-branch-merge-engine/` is a Quick Spec. Before implementing, Kiro reviewed the requirements and design for contradictions in replay, idempotency, migration, stock arithmetic, and transaction boundaries, and recorded the decisions in `design.md`. The main ones: a merge revision stores both the original changes with their outcomes and the aggregated effects, and replay checks that they agree; idempotency compares normalized payloads, so the same paper transcribed in another order is the same submission; withdrawals are checked against current stock only, never against additions in the same batch; and confirmation recomputes the plan inside the write transaction.
+
+### Findings Kiro surfaced during the work
+
+- **Property-based test counterexample (fast-check P11, seed `20261204`, path `5:1:0:0:0:0:0:2:1:...`).** The shrunk case was one item whose document had a withdrawal, an addition, a new name, and a new minimum: 4 valid changes. Validation allowed at most 3 changes per item and refused the submission. The limit was a domain bug and is now 4 (`MAX_CHANGES_PER_ITEM`).
+- **Upgrade failures were indistinguishable.** A failing Dexie upgrade rejects with whatever the upgrade threw, so the app would have shown a generic error. Upgrades are now wrapped so a failure is reported as `storage.upgradeFailed`, and a test checks that the database stays at version 1 with its data.
+- **The landing navigation overflowed by 4 px** at 390 px with classic scrollbars (375 px of layout), and the menu button sat in the container padding at every phone width. The logo can now shrink inside its own box; no global `overflow-x` rule hides anything.
+
+### Browser review with Playwright MCP
+
+Kiro ran the 10-box reference scenario through the real UI against the dev server (22 checks): two documents from revision #1, manual transcriptions of 7 and 6, a detected shortage of 3 with the inventory unchanged, the invalid allocation 7 + 6 refused, 6 + 4 confirmed into one new revision with 0 boxes left, provenance with the original requests, allocations, and both branches, duplicate and conflicting resubmissions, reload, Spanish, export version 2, and import as a copy. A second run covered a compatible batch, a digital change made in another tab during review (the plan updates live and an unacknowledged confirmation fails as stale), a partial allocation that leaves stock, and two tabs confirming at once (one revision). A layout sweep covered 7 pages at 5 widths in both languages and themes (140 page checks) with no horizontal overflow, console errors, or external requests. Fixes found in review: the sticky confirmation bar covered the last item, branch labels overlapped short arcs (they are now letters keyed to a list), and small buttons were 36 px on narrow screens (now 44 px).
+
+### Finalization and an interrupted session
+
+Before committing, the owner asked for four corrections: the Spanish "Documentos" tab was truncated in the bottom navigation, the tab that lost a concurrent confirmation saw its dialog vanish with no explanation, the idempotency check had to be proven independent of the fingerprint, and failed operations had to be proven not to touch any table. Kiro added a short "Docs" label, a cross-tab notice announced in the existing live region, property P17 (fingerprints forged to match or corrupted; only canonical content decides), and snapshot tests of all six tables around 32 failing, stale, duplicate, or invalid operations, plus property P18.
+
+Kiro's command sandbox then failed on every command (`grant_rw … failed (0x80070002)`): it still referenced temporary files Kiro had deleted at the end of a previous phase. Recreating them only revealed more missing names, and reloading the IDE did not help. The owner ran the validation commands in their own PowerShell, and Kiro finished the corrections with its file tools only. Temporary files now go to the ignored `.playwright-mcp/tmp/` folder and are not deleted mid-session.
+
 ### Not used yet
 
 Agent hooks, Kiro Powers, and MCP servers other than Playwright. Future entries will record them when they are actually used.
