@@ -46,6 +46,22 @@ The Apache-2.0 packages that ship (`dexie`, `dexie-react-hooks`) are unmodified.
 
 **Mandatory before any deployment of `apps/web`:** the built output must also carry these notices, for example as a `licenses.txt` file next to `index.html`. This is tracked as a blocking requirement in [docs/deployment.md](docs/deployment.md).
 
+## Direct dependencies (Phase 05)
+
+Versions and licenses verified on npm on 2026-12-05. None of them runs an install script. The PDF and scanner code is loaded only when a user downloads a PDF or opens the scanner.
+
+| Package | Version | License | Used by | Ships in built output |
+| --- | --- | --- | --- | --- |
+| [pdf-lib](https://github.com/Hopding/pdf-lib) | 1.17.1 | MIT | `packages/documents` (PDF rendering) | Yes, in the lazily loaded PDF chunk |
+| [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | 2.0.4 | MIT | `packages/documents` (QR module matrix) | Yes, in the lazily loaded PDF chunk |
+| [jsqr](https://github.com/cozmo/jsQR) | 1.4.0 | Apache-2.0 | `packages/vision` (QR decoding) | Yes, in the lazily loaded scanner chunk |
+| [pdfjs-dist](https://github.com/mozilla/pdf.js) | 6.5.438 | Apache-2.0 | `apps/web` (dev): renders generated PDFs to images in the browser acceptance walkthrough | No |
+| [fast-check](https://github.com/dubzzz/fast-check) | 4.11.0 | MIT | `packages/documents`, `packages/vision` (dev) | No |
+
+New transitive packages: `@pdf-lib/standard-fonts` 1.0.0 (MIT), `@pdf-lib/upng` 1.0.1 (MIT), `pako` 1.0.11 (MIT AND Zlib), and `tslib` 1.14.1 (0BSD) through `pdf-lib`, all shipped in the PDF chunk; `@napi-rs/canvas` 1.2.1 (MIT) and its platform binary packages, an optional dependency of `pdfjs-dist`, dev only.
+
+`jsqr` is Apache-2.0, unmodified, and has no `NOTICE` file. Its license text must be included with deployments, together with the other notices required before deployment (see [docs/deployment.md](docs/deployment.md)). The PDF uses only the 14 standard PDF fonts (Helvetica, Courier), which are referenced by name and not embedded.
+
 ## Fonts (Phase 01, bundled in both apps)
 
 The font files are included in `packages/brand/fonts/` and shipped in both apps' built output. Each family is licensed under the **SIL Open Font License 1.1**. The license text, with the copyright notice, is distributed next to the files, as the OFL requires. None of the families declares a Reserved Font Name. The files are unmodified Latin-subset variable WOFF2 builds of the Google Fonts versions, obtained from Fontsource 5.3.0 (`@fontsource-variable/*`, OFL-1.1). The license texts are copied from `github.com/google/fonts`.

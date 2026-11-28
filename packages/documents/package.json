@@ -1,0 +1,30 @@
+{
+  "name": "@paperloop/documents",
+  "version": "0.0.0",
+  "private": true,
+  "description": "PaperLoop printable documents: template geometry, QR identification, mark interpretation, and A4 PDF rendering.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./pdf": "./src/pdf.ts",
+    "./qr-matrix": "./src/qr-matrix.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@paperloop/core": "workspace:*",
+    "pdf-lib": "1.17.1",
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "fast-check": "4.11.0",
+    "typescript": "catalog:"
+  }
+}
