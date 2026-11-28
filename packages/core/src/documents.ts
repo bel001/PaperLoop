@@ -17,7 +17,7 @@ import {
   type WorkspaceId,
 } from './ids.ts';
 import { LIMITS, normalizeText } from './inventory.ts';
-import { isDocumentChangeShape, REASON_MAX, type DocumentChange, type EntryMethod } from './provenance.ts';
+import { isDocumentChangeShape, isScanEvidenceShape, REASON_MAX, type DocumentChange, type EntryMethod, type ScanEvidence } from './provenance.ts';
 import { validateQuantity, type QuantityErrorCode } from './quantity.ts';
 import { err, ok, type Result } from './result.ts';
 import type { Revision } from './revision.ts';
@@ -74,6 +74,8 @@ export interface SubmissionPayload {
   /** Normalized and sorted by (itemId, kind, field). */
   readonly changes: readonly DocumentChange[];
   readonly note: string;
+  /** Present exactly when `entryMethod` is 'scan'. */
+  readonly scan?: ScanEvidence;
 }
 
 export interface DocumentSubmission extends SubmissionPayload {
@@ -112,6 +114,8 @@ export type DocumentErrorCode =
   | 'submission.unsupportedField'
   | 'submission.tooManyChanges'
   | 'submission.payloadMismatch'
+  | 'scan.evidence'
+  | 'scan.mismatch'
   | 'name.empty'
   | 'name.tooLong'
   | 'note.tooLong';
@@ -192,7 +196,20 @@ export function linesMatchBase(checkout: DocumentCheckout, base: Revision): bool
 
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
-const PAYLOAD_KEYS = ['documentId', 'branchId', 'workspaceId', 'baseRevisionId', 'schemaVersion', 'entryMethod', 'changes', 'note'];
+const PAYLOAD_KEYS = ['documentId', 'branchId', 'workspaceId', 'baseRevisionId', 'schemaVersion', 'entryMethod', 'changes', 'note', 'scan'];
+
+/**
+ * Scan evidence must describe this document: one entry per line and field, in
+ * document order, whose confirmed values are exactly the submitted amounts.
+ * A scanned page only carries withdrawals and additions.
+ */
+function scanMatches(checkout: DocumentCheckout, scan: ScanEvidence, changes: readonly DocumentChange[]): boolean {
+  const expected = checkout.lines.flatMap((l) => (['withdraw', 'add'] as const).map((field) => `${l.itemId}:${field}`));
+  if (scan.fields.length !== expected.length || scan.fields.some((f, i) => `${f.itemId}:${f.field}` !== expected[i])) return false;
+  if (changes.some((c) => c.kind === 'set')) return false;
+  const amounts = new Map(changes.map((c) => [`${c.itemId}:${c.kind}`, c.kind === 'set' ? 0 : c.amount]));
+  return scan.fields.every((f) => (amounts.get(`${f.itemId}:${f.field}`) ?? 0) === f.final);
+}
 
 const changeSortKey = (c: DocumentChange) => `${c.itemId}\u0000${c.kind}\u0000${c.kind === 'set' ? c.field : ''}`;
 const byKey = (a: DocumentChange, b: DocumentChange) => {
@@ -215,7 +232,9 @@ export function parseSubmission(checkout: DocumentCheckout, input: unknown): Res
   for (const field of ['documentId', 'branchId', 'workspaceId', 'baseRevisionId'] as const) {
     if (input[field] !== checkout[field]) return fail('submission.identityMismatch', { field });
   }
-  if (input['schemaVersion'] !== DOCUMENT_SCHEMA_VERSION || input['entryMethod'] !== 'manual') return fail('submission.shape');
+  const entryMethod = input['entryMethod'];
+  if (input['schemaVersion'] !== DOCUMENT_SCHEMA_VERSION || (entryMethod !== 'manual' && entryMethod !== 'scan')) return fail('submission.shape');
+  if (entryMethod === 'manual' ? 'scan' in input : !isScanEvidenceShape(input['scan'])) return fail(entryMethod === 'manual' ? 'submission.shape' : 'scan.evidence');
   const note = input['note'] ?? '';
   if (typeof note !== 'string') return fail('submission.shape');
   if (normalizeText(note).length > REASON_MAX) return fail('note.tooLong');
@@ -258,18 +277,23 @@ export function parseSubmission(checkout: DocumentCheckout, input: unknown): Res
     normalized.push(change);
   }
   normalized.sort(byKey);
-  return ok({
+  const common = {
     documentId: checkout.documentId,
     branchId: checkout.branchId,
     workspaceId: checkout.workspaceId,
     baseRevisionId: checkout.baseRevisionId,
-    schemaVersion: DOCUMENT_SCHEMA_VERSION,
-    entryMethod: 'manual',
+    schemaVersion: DOCUMENT_SCHEMA_VERSION as typeof DOCUMENT_SCHEMA_VERSION,
     changes: normalized,
     note: normalizeText(note),
-  });
+  };
+  if (entryMethod === 'manual') return ok({ ...common, entryMethod: 'manual' });
+  const scan = input['scan'] as ScanEvidence;
+  if (!scanMatches(checkout, scan, normalized)) return fail('scan.mismatch');
+  return ok({ ...common, entryMethod: 'scan', scan });
 }
 
+// Manual payloads keep the exact Phase 04 key set, so their canonical text
+// and stored fingerprints are unchanged.
 const payloadOf = (s: SubmissionPayload): SubmissionPayload => ({
   documentId: s.documentId,
   branchId: s.branchId,
@@ -279,10 +303,28 @@ const payloadOf = (s: SubmissionPayload): SubmissionPayload => ({
   entryMethod: s.entryMethod,
   changes: s.changes,
   note: s.note,
+  ...(s.scan ? { scan: s.scan } : {}),
 });
 
-/** Canonical text of a normalized payload: equal payloads give equal text. */
+/** Canonical text of a normalized payload, evidence included: equal payloads give equal text. */
 export const payloadKey = (payload: SubmissionPayload): string => canonicalJson(payloadOf(payload));
+
+/**
+ * Canonical text of what a document says: identity, changes, and note. It
+ * ignores how the content was entered (typed or scanned) and the scan
+ * evidence, so rescanning a page, or scanning one that was typed in, is
+ * recognized as the same content.
+ */
+export const contentKey = (payload: SubmissionPayload): string =>
+  canonicalJson({
+    documentId: payload.documentId,
+    branchId: payload.branchId,
+    workspaceId: payload.workspaceId,
+    baseRevisionId: payload.baseRevisionId,
+    schemaVersion: payload.schemaVersion,
+    changes: payload.changes,
+    note: payload.note,
+  });
 
 /** FNV-1a, 64 bits, over UTF-16 code units. Not a cryptographic hash. */
 export function fnv1a64(text: string): string {
@@ -303,14 +345,15 @@ export type ReceiveResult =
   | { readonly status: 'duplicate'; readonly submission: DocumentSubmission };
 
 /**
- * Idempotent intake. An identical payload (after normalization) returns the
- * stored submission as a duplicate, whatever the document's status; a
- * different payload for a document that already has one is refused.
+ * Idempotent intake. The same content (after normalization) returns the
+ * stored submission as a duplicate, whatever the document's status and
+ * whether either copy was typed or scanned; different content for a
+ * document that already has a submission is refused.
  *
- * The decision compares the full canonical payload text (`payloadKey`). The
- * FNV-1a fingerprint is never used for it: a 64-bit hash can collide, and a
- * stored fingerprint could be corrupted. Tests P17 and the persistence
- * integrity tests forge fingerprints to prove this.
+ * The decision compares canonical content text (`contentKey`). The FNV-1a
+ * fingerprint is never used for it: a 64-bit hash can collide, and a stored
+ * fingerprint could be corrupted. Tests P17 and the persistence integrity
+ * tests forge fingerprints to prove this.
  */
 export function receiveSubmission(
   checkout: DocumentCheckout,
@@ -321,7 +364,7 @@ export function receiveSubmission(
   const parsed = parseSubmission(checkout, input);
   if (!parsed.ok) return parsed;
   if (existing) {
-    return payloadKey(existing) === payloadKey(parsed.value) ? ok({ status: 'duplicate', submission: existing }) : fail('submission.payloadMismatch');
+    return contentKey(existing) === contentKey(parsed.value) ? ok({ status: 'duplicate', submission: existing }) : fail('submission.payloadMismatch');
   }
   if (checkout.status === 'cancelled') return fail('document.cancelled');
   if (checkout.status !== 'open') return fail('document.notOpen');

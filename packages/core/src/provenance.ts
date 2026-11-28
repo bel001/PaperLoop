@@ -31,8 +31,87 @@ export type DocumentChange =
   | { readonly kind: 'set'; readonly itemId: ItemId; readonly field: 'name'; readonly value: string }
   | { readonly kind: 'set'; readonly itemId: ItemId; readonly field: 'minimum'; readonly value: number };
 
-/** How a document entered the system. Phase 05 will add 'scan'. */
-export type EntryMethod = 'manual';
+/** How a document entered the system: typed by a person, or read from a photo. */
+export type EntryMethod = 'manual' | 'scan';
+export const ENTRY_METHODS: readonly EntryMethod[] = ['manual', 'scan'];
+
+/** What the recognizer saw for one numeric field, and what the person confirmed. */
+export interface ScanFieldEvidence {
+  readonly itemId: ItemId;
+  readonly field: 'withdraw' | 'add';
+  readonly status: 'read' | 'empty' | 'unclear';
+  /** The number read; 0 for an empty field; null when unclear. */
+  readonly recognized: number | null;
+  /** 0–1, rounded to two decimals. */
+  readonly confidence: number;
+  /** The confirmed value; 0 means no change. */
+  readonly final: number;
+}
+
+/**
+ * How a scanned submission was obtained. The photo itself is not stored; its
+ * SHA-256 lets a kept copy be matched to this record. The QR text is kept as
+ * read, even if the workspace is later imported under new IDs.
+ */
+export interface ScanEvidence {
+  readonly imageSha256: string;
+  readonly capturedAt: string;
+  readonly source: 'camera' | 'upload';
+  readonly templateVersion: number;
+  readonly qr: string;
+  readonly quality: 'good' | 'check' | 'poor';
+  /** One entry per document line and field, in document order. */
+  readonly fields: readonly ScanFieldEvidence[];
+  /** True when any confirmed value differs from the recognized one. */
+  readonly corrected: boolean;
+}
+
+export const SCAN_FIELD_MAX = 999;
+const SCAN_KEYS = ['imageSha256', 'capturedAt', 'source', 'templateVersion', 'qr', 'quality', 'fields', 'corrected'];
+const SCAN_FIELD_KEYS = ['itemId', 'field', 'status', 'recognized', 'confidence', 'final'];
+
+const isFieldValue = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= SCAN_FIELD_MAX;
+
+function isScanFieldShape(v: unknown): v is ScanFieldEvidence {
+  if (!isRec(v) || !hasOnly(v, SCAN_FIELD_KEYS) || !SCAN_FIELD_KEYS.every((k) => k in v) || !isItemId(v['itemId'])) return false;
+  if (v['field'] !== 'withdraw' && v['field'] !== 'add') return false;
+  const c = v['confidence'];
+  if (typeof c !== 'number' || !(c >= 0 && c <= 1) || Math.round(c * 100) / 100 !== c) return false;
+  if (!isFieldValue(v['final'])) return false;
+  switch (v['status']) {
+    case 'read':
+      return isFieldValue(v['recognized']);
+    case 'empty':
+      return v['recognized'] === 0;
+    case 'unclear':
+      return v['recognized'] === null && c === 0;
+    default:
+      return false;
+  }
+}
+
+/** Shape and internal consistency of scan evidence (not its relation to a document). */
+export function isScanEvidenceShape(v: unknown): v is ScanEvidence {
+  return (
+    isRec(v) &&
+    hasOnly(v, SCAN_KEYS) &&
+    SCAN_KEYS.every((k) => k in v) &&
+    typeof v['imageSha256'] === 'string' &&
+    /^[0-9a-f]{64}$/.test(v['imageSha256']) &&
+    typeof v['capturedAt'] === 'string' &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(v['capturedAt']) &&
+    (v['source'] === 'camera' || v['source'] === 'upload') &&
+    Number.isSafeInteger(v['templateVersion']) &&
+    (v['templateVersion'] as number) >= 1 &&
+    isText(v['qr'], 200) &&
+    (v['quality'] === 'good' || v['quality'] === 'check' || v['quality'] === 'poor') &&
+    Array.isArray(v['fields']) &&
+    v['fields'].length <= 200 &&
+    v['fields'].every(isScanFieldShape) &&
+    typeof v['corrected'] === 'boolean' &&
+    v['corrected'] === (v['fields'] as ScanFieldEvidence[]).some((f) => f.final !== f.recognized)
+  );
+}
 
 /** What the merge did with one change. */
 export type ChangeOutcome =
@@ -48,6 +127,8 @@ export interface MergeSource {
   readonly baseRevisionId: RevisionId;
   readonly fingerprint: string;
   readonly entryMethod: EntryMethod;
+  /** Present exactly when `entryMethod` is 'scan'; repeats the submission's evidence. */
+  readonly scan?: ScanEvidence;
   readonly note: string;
   /** The original submitted changes, unchanged. */
   readonly changes: readonly DocumentChange[];
@@ -171,12 +252,12 @@ function isOutcomeShape(v: unknown): v is ChangeOutcome {
 function isSourceShape(v: unknown): v is MergeSource {
   return (
     isRec(v) &&
-    hasOnly(v, ['documentId', 'branchId', 'baseRevisionId', 'fingerprint', 'entryMethod', 'note', 'changes', 'outcomes']) &&
+    hasOnly(v, ['documentId', 'branchId', 'baseRevisionId', 'fingerprint', 'entryMethod', 'scan', 'note', 'changes', 'outcomes']) &&
     isDocumentId(v['documentId']) &&
     isBranchId(v['branchId']) &&
     isRevisionId(v['baseRevisionId']) &&
     isText(v['fingerprint'], 64) &&
-    v['entryMethod'] === 'manual' &&
+    (v['entryMethod'] === 'scan' ? isScanEvidenceShape(v['scan']) : v['entryMethod'] === 'manual' && !('scan' in v)) &&
     isText(v['note'], REASON_MAX * 2) &&
     Array.isArray(v['changes']) &&
     v['changes'].length <= 1000 &&

@@ -7,7 +7,7 @@ import { createExport, type WorkspaceExport } from './exchange.ts';
 import { sequentialIdGenerator, type BatchId, type DocumentId, type ItemId } from './ids.ts';
 import type { Operation } from './inventory.ts';
 import { buildMergeOperation, documentOutcome, planMerge, type Decisions, type MergePlan, type MergeResolution } from './merge.ts';
-import type { DocumentChange } from './provenance.ts';
+import type { DocumentChange, ScanEvidence, ScanFieldEvidence } from './provenance.ts';
 import { createInitialRevision, createNextRevision, type Revision } from './revision.ts';
 
 export function createWorld(seed = 'w') {
@@ -54,6 +54,37 @@ export function createWorld(seed = 'w') {
     changes,
     note,
   });
+  /**
+   * A scanned payload: `values` maps `<itemId>:<withdraw|add>` to the
+   * confirmed number; `recognized` overrides what the recognizer saw.
+   */
+  const scanPayload = (
+    c: DocumentCheckout,
+    values: Readonly<Record<string, number>>,
+    options: { imageSha256?: string; source?: 'camera' | 'upload'; recognized?: Readonly<Record<string, number | null>> } = {},
+  ) => {
+    const fields: ScanFieldEvidence[] = c.lines.flatMap((l) =>
+      (['withdraw', 'add'] as const).map((field) => {
+        const key = `${l.itemId}:${field}`;
+        const final = values[key] ?? 0;
+        const recognized = options.recognized && key in options.recognized ? options.recognized[key]! : final;
+        const status = recognized === null ? ('unclear' as const) : recognized === 0 ? ('empty' as const) : ('read' as const);
+        return { itemId: l.itemId, field, status, recognized, confidence: recognized === null ? 0 : 0.93, final };
+      }),
+    );
+    const scan: ScanEvidence = {
+      imageSha256: options.imageSha256 ?? 'a'.repeat(64),
+      capturedAt: now(),
+      source: options.source ?? 'camera',
+      templateVersion: 1,
+      qr: `PL1:${c.documentId}:1:00000000`,
+      quality: 'good',
+      fields,
+      corrected: fields.some((f) => f.final !== f.recognized),
+    };
+    const changes = fields.filter((f) => f.final > 0).map((f) => ({ kind: f.field, itemId: f.itemId, amount: f.final }));
+    return { ...payload(c, changes), entryMethod: 'scan', scan };
+  };
   /** Receives a payload exactly as the repository does: idempotent, then status `submitted`. */
   const receive = (documentId: DocumentId, input: unknown) => {
     const c = checkouts.get(documentId);
@@ -109,6 +140,7 @@ export function createWorld(seed = 'w') {
     newItem,
     checkout,
     payload,
+    scanPayload,
     receive,
     submit,
     plan,

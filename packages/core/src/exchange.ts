@@ -30,7 +30,7 @@ import {
 } from './ids.ts';
 import { applyOperation, EMPTY_STATE, LIMITS, type InventoryState, type Item, type Operation } from './inventory.ts';
 import { changeKey, documentOutcome, type Decision, type Decisions, type MergeResolution } from './merge.ts';
-import { isDocumentChangeShape, isMergeOperationShape, REASON_MAX, type MergeAppliedOperation, type MergeSource } from './provenance.ts';
+import { isDocumentChangeShape, isMergeOperationShape, isScanEvidenceShape, REASON_MAX, type MergeAppliedOperation, type MergeSource } from './provenance.ts';
 import { err, ok, type Result } from './result.ts';
 import type { Revision } from './revision.ts';
 import { isUnitCode } from './units.ts';
@@ -244,7 +244,8 @@ function isCheckoutShape(v: unknown): v is DocumentCheckout {
 function isSubmissionShape(v: unknown): v is DocumentSubmission {
   return (
     isRec(v) &&
-    hasExactly(v, ['documentId', 'branchId', 'workspaceId', 'baseRevisionId', 'schemaVersion', 'entryMethod', 'changes', 'note', 'fingerprint', 'receivedAt']) &&
+    hasExactly(v, ['documentId', 'branchId', 'workspaceId', 'baseRevisionId', 'schemaVersion', 'entryMethod', 'changes', 'note', 'fingerprint', 'receivedAt', ...('scan' in v ? ['scan'] : [])]) &&
+    (v['entryMethod'] === 'scan' ? isScanEvidenceShape(v['scan']) : !('scan' in v)) &&
     isDocumentId(v['documentId']) &&
     isStr(v['fingerprint'], 64) &&
     isIso(v['receivedAt']) &&
@@ -359,6 +360,7 @@ function validateDocuments(workspaceId: WorkspaceId, revisions: readonly Revisio
         s.fingerprint !== source.fingerprint ||
         s.note !== source.note ||
         s.entryMethod !== source.entryMethod ||
+        !deepEqual(s.scan ?? null, source.scan ?? null) ||
         !deepEqual(s.changes, source.changes)
       ) {
         return bad('merge.provenance');

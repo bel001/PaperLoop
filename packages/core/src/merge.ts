@@ -418,6 +418,7 @@ export function planMerge(input: PlanInput): Result<MergePlan, MergeError> {
       baseRevisionId: checkout.baseRevisionId,
       fingerprint: submission.fingerprint,
       entryMethod: submission.entryMethod,
+      ...(submission.scan ? { scan: submission.scan } : {}),
       note: submission.note,
       changes: submission.changes,
       outcomes: list,
