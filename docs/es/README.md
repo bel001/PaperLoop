@@ -67,3 +67,5 @@ PaperLoop actualiza su base de datos en el navegador cuando una versión nueva l
 **Configuración** cambia entre inglés y español, y entre los temas del sistema, claro y oscuro. Cambiar el idioma nunca modifica tus datos ni tus documentos.
 
 Las instrucciones de instalación para desarrolladores están en el [README](../../README.es.md).
+
+Para el candidato técnico desplegado, sigue el [protocolo de aceptación física y móvil](physical-acceptance.md). Las pruebas con impresora, Android, iPhone y Safari reales siguen pendientes hasta registrar resultados del propietario. La demo integrada es independiente del candidato HTTPS temprano.

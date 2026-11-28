@@ -2,6 +2,8 @@
 
 Nothing is deployed yet. Phase 06 source publication to GitHub is separate from hosting the application. See [the release record and pending Testing & Deployment inventory](phase06-release.md). This document records requirements for selecting and verifying a host in Phase 07.
 
+Phase 07 M0 implementation is now prepared locally; see [M0 evidence and remaining gates](phase07-m0.md) and [owner account/release setup](phase07-owner-setup.md). Local Linux validation and Pages emulation do not establish a successful GitHub CI run or public HTTPS deployment. The demo and landing do not block the early technical candidate. Commits/push and the first upload still require separate approval.
+
 ## Marketing site (`apps/landing`)
 
 Static output in `apps/landing/dist/`, with English at `/` and Spanish at `/es/`.

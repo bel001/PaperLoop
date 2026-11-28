@@ -1,6 +1,6 @@
 # Optional development tooling
 
-None of these tools is installed or configured. Each requires explicit owner approval before use. PaperLoop never depends on any of them at runtime. The shipped apps make no requests to external design or AI services.
+The table below records optional tools individually. Phase 07 additionally authorizes pinned local release tools: `@playwright/test@1.65.1` (Apache-2.0), `@axe-core/playwright@4.14.1` (MPL-2.0) and `wrangler@4.169.0` (MIT OR Apache-2.0). They are development dependencies, not application runtime. No additional dependency build script is enabled. See [M0 evidence](phase07-m0.md). The shipped apps make no requests to external design or AI services.
 
 | Tool | Status | Intended use | Notes |
 | --- | --- | --- | --- |

@@ -67,3 +67,5 @@ PaperLoop upgrades its database in the browser when a new version needs it. If a
 **Settings** switches between English and Spanish and between the system, light, and dark themes. Changing the language never changes your data or your documents.
 
 Setup instructions for developers are in the [README](../../README.md).
+
+For the deployed technical candidate, follow the [physical and mobile acceptance protocol](physical-acceptance.md). Real printer, Android, iPhone and Safari checks remain pending until the owner records actual results. The integrated demo is separate from the early HTTPS candidate.

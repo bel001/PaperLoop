@@ -203,7 +203,7 @@ Routes: `/workspaces`, `/settings`, `/w/:id` (overview), `/w/:id/inventory`, `/w
 
 - One lockfile (`pnpm-lock.yaml`), exact direct versions, `--frozen-lockfile` for verification.
 - pnpm defaults kept: `strictDepBuilds` (dependency build scripts need explicit approval in `allowBuilds`) and `minimumReleaseAge` (versions younger than 24 hours are not installed).
-- No dependency has required a build script so far, so `allowBuilds` is empty.
+- Phase 07 release tooling declares build scripts for `esbuild@0.28.2` and `workerd@1.20261127.1`; both are explicitly denied (`false`) in `allowBuilds`. No script is enabled. The reviewed platform binaries work without those postinstall scripts. Release-age and strict dependency-build defaults remain unchanged.
 - One `overrides` entry (Phase 06): `workbox-build>rollup` is pinned to 4.68.8 because the newest Rollup was younger than the release-age rule. The rule itself is unchanged.
 
 ## Offline use (Phase 06)

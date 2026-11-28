@@ -1,5 +1,32 @@
 # Production-build acceptance
 
+## Standalone Phase 07 runner (primary)
+
+Run `corepack pnpm test:offline` from the root after a frozen install and
+`corepack pnpm exec playwright install chromium`. No MCP is needed. Static
+`stages/*.mjs` preserve the source checks; `coverage.json` records IDs,
+original hashes, alternatives and substitutions. The historical total was
+reported as 133, but S1's source contains 20 checks rather than 19: **134
+source assertions are retained**, with a separate new full-browser-restart
+case. No dropped assertion or invented pass is used to reconcile the count.
+
+The runner builds three SHA-derived fixtures, owns its preview process,
+generates synthetic photos from downloaded real PDFs, maintains the context,
+tests offline with preview stopped, fails required errors/skips, and closes
+the real browser process before relaunching its persistent profile offline.
+It verifies process IDs, termination and unchanged hashes of all six stores.
+The original distribution is backed up and restored byte-for-byte so update
+fixtures never replace the release output. No artifact is rebuilt after
+approval. Reports and synthetic evidence are ignored under `.tmp/phase07/`;
+CI uploads only explicit attachments, never profiles/backups or arbitrary
+temp directories. Attempts use distinct evidence directories and retain
+failures. See [M0 evidence](../../../docs/phase07-m0.md).
+
+Browser plugin not available in the implementation session; regular
+Playwright was used under the owner's explicit tooling authorization.
+
+## Legacy Phase 06 MCP callbacks (historical source)
+
 Run commands from the repository root with Node 24 and the pinned Corepack pnpm.
 
 ```sh
