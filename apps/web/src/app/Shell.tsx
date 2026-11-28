@@ -51,20 +51,20 @@ export function Shell() {
   }, [location.pathname]);
 
   const base = workspace ? workspacePath(workspace.id) : null;
-  const primary: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = base
+  // `short` is the bottom-navigation label: five tabs share 320 px, so long
+  // words are abbreviated there (the sidebar and page titles keep the full name).
+  type NavItem = { to: string; label: string; short?: string; icon: LucideIcon; end?: boolean; mobile: boolean };
+  const primary: NavItem[] = base
     ? [
-        { to: base, label: t.nav.overview, icon: LayoutDashboard, end: true },
-        { to: `${base}/inventory`, label: t.nav.inventory, icon: Boxes },
-        { to: `${base}/history`, label: t.nav.history, icon: History },
+        { to: base, label: t.nav.overview, icon: LayoutDashboard, end: true, mobile: true },
+        { to: `${base}/inventory`, label: t.nav.inventory, icon: Boxes, mobile: true },
+        { to: `${base}/documents`, label: t.nav.documents, short: t.nav.documentsShort, icon: FileText, mobile: true },
+        { to: `${base}/conflicts`, label: t.nav.conflicts, icon: GitMerge, mobile: true },
+        // On phones, History is one tap away under More.
+        { to: `${base}/history`, label: t.nav.history, icon: History, mobile: false },
       ]
     : [];
-  const planned: { to: string; label: string; icon: LucideIcon }[] = base
-    ? [
-        { to: `${base}/documents`, label: t.nav.documents, icon: FileText },
-        { to: `${base}/scanner`, label: t.nav.scanner, icon: ScanLine },
-        { to: `${base}/conflicts`, label: t.nav.conflicts, icon: GitMerge },
-      ]
-    : [];
+  const planned: { to: string; label: string; icon: LucideIcon }[] = base ? [{ to: `${base}/scanner`, label: t.nav.scanner, icon: ScanLine }] : [];
 
   return (
     <div className="shell">
@@ -140,11 +140,12 @@ export function Shell() {
         <ul>
           {base ? (
             <>
-              {primary.map(({ to, label, icon: Icon, end }) => (
+              {primary.filter((item) => item.mobile).map(({ to, label, short, icon: Icon, end }) => (
                 <li key={to}>
-                  <NavLink to={to} end={end ?? false} className="bottom-nav__link">
+                  {/* The visible text is the accessible name (WCAG 2.5.3); the title shows the full word. */}
+                  <NavLink to={to} end={end ?? false} className="bottom-nav__link" title={short ? label : undefined}>
                     <Icon aria-hidden="true" />
-                    <span>{label}</span>
+                    <span>{short ?? label}</span>
                   </NavLink>
                 </li>
               ))}

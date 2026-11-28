@@ -1,11 +1,11 @@
 import { summarize } from '@paperloop/core';
-import { Boxes, GitCommitVertical, PackageX, Plus, TriangleAlert } from 'lucide-react';
+import { Boxes, FileText, GitCommitVertical, GitMerge, PackageX, Plus, TriangleAlert } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { useWorkspaceView, workspacePath } from '../../app/WorkspaceRoute.tsx';
 import { format } from '../../i18n/dictionary.ts';
 import { useI18n } from '../../i18n/I18nProvider.tsx';
-import { useRevisions } from '../../storage/queries.ts';
+import { useDocuments, useRevisions } from '../../storage/queries.ts';
 import { Loading, Notice, PageHeader } from '../../ui/Page.tsx';
 import { RevisionList } from '../history/RevisionList.tsx';
 
@@ -14,6 +14,7 @@ export function OverviewPage() {
   const { t, f } = useI18n();
   const { workspace, current } = useWorkspaceView();
   const revisions = useRevisions(workspace.id);
+  const documents = useDocuments(workspace.id);
   const summary = useMemo(() => summarize(current.state), [current]);
   const readOnly = workspace.archived === 1;
   const isEmpty = summary.activeItems + summary.archivedItems === 0;
@@ -106,6 +107,28 @@ export function OverviewPage() {
             )}
           </section>
         </div>
+      )}
+
+      {documents && documents.checkouts.length > 0 && (
+        <section className="card" aria-labelledby="ov-paper">
+          <div className="card__header">
+            <h2 id="ov-paper" className="card__title">
+              <FileText aria-hidden="true" />
+              {t.overview.paperTitle}
+            </h2>
+            <Link to={`${base}/documents`}>{t.overview.paperLink}</Link>
+          </div>
+          <p>
+            {f.count(t.overview.paperOpen, documents.checkouts.filter((c) => c.status === 'open').length)} ·{' '}
+            {f.count(t.overview.paperPending, documents.checkouts.filter((c) => c.status === 'submitted').length)}
+          </p>
+          {documents.checkouts.some((c) => c.status === 'submitted') && (
+            <Link className="button button--secondary" to={`${base}/conflicts`}>
+              <GitMerge aria-hidden="true" />
+              {t.overview.reviewLink}
+            </Link>
+          )}
+        </section>
       )}
 
       <section className="card" aria-labelledby="ov-recent">

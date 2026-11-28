@@ -1,9 +1,13 @@
 import { createBrowserRouter, Navigate } from 'react-router';
+import { DocumentPage } from '../features/documents/DocumentPage.tsx';
+import { DocumentsPage } from '../features/documents/DocumentsPage.tsx';
+import { TranscribePage } from '../features/documents/TranscribePage.tsx';
 import { HistoryPage } from '../features/history/HistoryPage.tsx';
 import { RevisionPage } from '../features/history/RevisionPage.tsx';
 import { InventoryPage } from '../features/inventory/InventoryPage.tsx';
 import { OverviewPage } from '../features/overview/OverviewPage.tsx';
 import { MorePage, PlannedPage } from '../features/planned/PlannedPage.tsx';
+import { ReviewPage } from '../features/review/ReviewPage.tsx';
 import { SettingsPage } from '../features/settings/SettingsPage.tsx';
 import { WorkspacesPage } from '../features/workspaces/WorkspacesPage.tsx';
 import { lastWorkspace } from '../preferences.ts';
@@ -38,9 +42,11 @@ export const router = createBrowserRouter([
           { path: 'inventory', element: <InventoryPage /> },
           { path: 'history', element: <HistoryPage /> },
           { path: 'history/:revisionId', element: <RevisionPage /> },
-          { path: 'documents', element: <PlannedPage feature="documents" /> },
+          { path: 'documents', element: <DocumentsPage /> },
+          { path: 'documents/:documentId', element: <DocumentPage /> },
+          { path: 'documents/:documentId/transcribe', element: <TranscribePage /> },
           { path: 'scanner', element: <PlannedPage feature="scanner" /> },
-          { path: 'conflicts', element: <PlannedPage feature="conflicts" /> },
+          { path: 'conflicts', element: <ReviewPage /> },
           { path: 'more', element: <MorePage /> },
         ],
       },

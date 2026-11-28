@@ -73,6 +73,8 @@ export function createFormatters(locale: Locale, t: Dictionary) {
         return format(ops.archived, { item: nameOf(op.itemId) });
       case 'item.restored':
         return format(ops.restored, { item: nameOf(op.itemId) });
+      case 'merge.applied':
+        return count(ops.merged, op.sources.length);
     }
   };
 

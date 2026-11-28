@@ -1,0 +1,264 @@
+{
+  "format": "paperloop.workspace",
+  "version": 1,
+  "exportedAt": "2026-11-20T09:11:00.000Z",
+  "workspace": {
+    "id": "ws_p03-000001",
+    "name": "Phase 03 warehouse",
+    "createdAt": "2026-11-20T09:01:00.000Z"
+  },
+  "currentRevisionId": "rev_p03-000016",
+  "revisions": [
+    {
+      "id": "rev_p03-000002",
+      "workspaceId": "ws_p03-000001",
+      "parentId": null,
+      "sequence": 0,
+      "createdAt": "2026-11-20T09:01:00.000Z",
+      "operationId": "op_p03-000003",
+      "operation": {
+        "type": "workspace.initialized"
+      },
+      "state": {
+        "items": {}
+      }
+    },
+    {
+      "id": "rev_p03-000004",
+      "workspaceId": "ws_p03-000001",
+      "parentId": "rev_p03-000002",
+      "sequence": 1,
+      "createdAt": "2026-11-20T09:02:00.000Z",
+      "operationId": "op_p03-000005",
+      "operation": {
+        "type": "item.created",
+        "item": {
+          "id": "itm_p03-box-0001",
+          "name": "Food boxes",
+          "sku": "BOX-001",
+          "unit": "box",
+          "minimum": 2
+        },
+        "initialQuantity": 10
+      },
+      "state": {
+        "items": {
+          "itm_p03-box-0001": {
+            "id": "itm_p03-box-0001",
+            "name": "Food boxes",
+            "sku": "BOX-001",
+            "unit": "box",
+            "quantity": 10,
+            "minimum": 2,
+            "archived": false
+          }
+        }
+      }
+    },
+    {
+      "id": "rev_p03-000006",
+      "workspaceId": "ws_p03-000001",
+      "parentId": "rev_p03-000004",
+      "sequence": 2,
+      "createdAt": "2026-11-20T09:03:00.000Z",
+      "operationId": "op_p03-000007",
+      "operation": {
+        "type": "stock.adjusted",
+        "itemId": "itm_p03-box-0001",
+        "direction": "remove",
+        "amount": 7,
+        "reason": "issued",
+        "note": "Order 4512"
+      },
+      "state": {
+        "items": {
+          "itm_p03-box-0001": {
+            "id": "itm_p03-box-0001",
+            "name": "Food boxes",
+            "sku": "BOX-001",
+            "unit": "box",
+            "quantity": 3,
+            "minimum": 2,
+            "archived": false
+          }
+        }
+      }
+    },
+    {
+      "id": "rev_p03-000008",
+      "workspaceId": "ws_p03-000001",
+      "parentId": "rev_p03-000006",
+      "sequence": 3,
+      "createdAt": "2026-11-20T09:04:00.000Z",
+      "operationId": "op_p03-000009",
+      "operation": {
+        "type": "stock.adjusted",
+        "itemId": "itm_p03-box-0001",
+        "direction": "add",
+        "amount": 7,
+        "reason": "received",
+        "note": ""
+      },
+      "state": {
+        "items": {
+          "itm_p03-box-0001": {
+            "id": "itm_p03-box-0001",
+            "name": "Food boxes",
+            "sku": "BOX-001",
+            "unit": "box",
+            "quantity": 10,
+            "minimum": 2,
+            "archived": false
+          }
+        }
+      }
+    },
+    {
+      "id": "rev_p03-000010",
+      "workspaceId": "ws_p03-000001",
+      "parentId": "rev_p03-000008",
+      "sequence": 4,
+      "createdAt": "2026-11-20T09:05:00.000Z",
+      "operationId": "op_p03-000011",
+      "operation": {
+        "type": "item.created",
+        "item": {
+          "id": "itm_p03-rice-001",
+          "name": "Rice",
+          "sku": "",
+          "unit": "kg",
+          "minimum": 0
+        },
+        "initialQuantity": 25
+      },
+      "state": {
+        "items": {
+          "itm_p03-box-0001": {
+            "id": "itm_p03-box-0001",
+            "name": "Food boxes",
+            "sku": "BOX-001",
+            "unit": "box",
+            "quantity": 10,
+            "minimum": 2,
+            "archived": false
+          },
+          "itm_p03-rice-001": {
+            "id": "itm_p03-rice-001",
+            "name": "Rice",
+            "sku": "",
+            "unit": "kg",
+            "quantity": 25,
+            "minimum": 0,
+            "archived": false
+          }
+        }
+      }
+    },
+    {
+      "id": "rev_p03-000012",
+      "workspaceId": "ws_p03-000001",
+      "parentId": "rev_p03-000010",
+      "sequence": 5,
+      "createdAt": "2026-11-20T09:06:00.000Z",
+      "operationId": "op_p03-000013",
+      "operation": {
+        "type": "item.updated",
+        "itemId": "itm_p03-rice-001",
+        "changes": {
+          "name": "Rice (long grain)",
+          "minimum": 5
+        }
+      },
+      "state": {
+        "items": {
+          "itm_p03-box-0001": {
+            "id": "itm_p03-box-0001",
+            "name": "Food boxes",
+            "sku": "BOX-001",
+            "unit": "box",
+            "quantity": 10,
+            "minimum": 2,
+            "archived": false
+          },
+          "itm_p03-rice-001": {
+            "id": "itm_p03-rice-001",
+            "name": "Rice (long grain)",
+            "sku": "",
+            "unit": "kg",
+            "quantity": 25,
+            "minimum": 5,
+            "archived": false
+          }
+        }
+      }
+    },
+    {
+      "id": "rev_p03-000014",
+      "workspaceId": "ws_p03-000001",
+      "parentId": "rev_p03-000012",
+      "sequence": 6,
+      "createdAt": "2026-11-20T09:07:00.000Z",
+      "operationId": "op_p03-000015",
+      "operation": {
+        "type": "item.archived",
+        "itemId": "itm_p03-rice-001"
+      },
+      "state": {
+        "items": {
+          "itm_p03-box-0001": {
+            "id": "itm_p03-box-0001",
+            "name": "Food boxes",
+            "sku": "BOX-001",
+            "unit": "box",
+            "quantity": 10,
+            "minimum": 2,
+            "archived": false
+          },
+          "itm_p03-rice-001": {
+            "id": "itm_p03-rice-001",
+            "name": "Rice (long grain)",
+            "sku": "",
+            "unit": "kg",
+            "quantity": 25,
+            "minimum": 5,
+            "archived": true
+          }
+        }
+      }
+    },
+    {
+      "id": "rev_p03-000016",
+      "workspaceId": "ws_p03-000001",
+      "parentId": "rev_p03-000014",
+      "sequence": 7,
+      "createdAt": "2026-11-20T09:08:00.000Z",
+      "operationId": "op_p03-000017",
+      "operation": {
+        "type": "item.restored",
+        "itemId": "itm_p03-rice-001"
+      },
+      "state": {
+        "items": {
+          "itm_p03-box-0001": {
+            "id": "itm_p03-box-0001",
+            "name": "Food boxes",
+            "sku": "BOX-001",
+            "unit": "box",
+            "quantity": 10,
+            "minimum": 2,
+            "archived": false
+          },
+          "itm_p03-rice-001": {
+            "id": "itm_p03-rice-001",
+            "name": "Rice (long grain)",
+            "sku": "",
+            "unit": "kg",
+            "quantity": 25,
+            "minimum": 5,
+            "archived": false
+          }
+        }
+      }
+    }
+  ]
+}

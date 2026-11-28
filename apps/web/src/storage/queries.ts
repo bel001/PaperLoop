@@ -2,7 +2,16 @@
 // including changes made in other tabs of the same browser.
 
 import { useLiveQuery } from 'dexie-react-hooks';
-import type { Revision, RevisionId, WorkspaceId } from '@paperloop/core';
+import type {
+  DocumentCheckout,
+  DocumentId,
+  DocumentSubmission,
+  MergeResolution,
+  Revision,
+  RevisionId,
+  ReviewBatch,
+  WorkspaceId,
+} from '@paperloop/core';
 import { db, repository } from './client.ts';
 import type { WorkspaceRecord } from './db.ts';
 
@@ -45,6 +54,36 @@ export function useWorkspace(id: string | undefined): WorkspaceView | null | und
     if (!workspace) return null;
     const current = await db.revisions.get(workspace.currentRevisionId);
     return current ? { workspace, current } : null;
+  }, [id]);
+}
+
+export interface DocumentsView {
+  readonly checkouts: DocumentCheckout[];
+  readonly submissions: ReadonlyMap<DocumentId, DocumentSubmission>;
+  readonly batches: ReviewBatch[];
+  /** The workspace's single draft batch, if any. */
+  readonly draft: ReviewBatch | undefined;
+  readonly resolutions: ReadonlyMap<string, MergeResolution>;
+}
+
+/** All physical documents of a workspace, live (also across tabs). */
+export function useDocuments(id: WorkspaceId | undefined): DocumentsView | undefined {
+  return useLiveQuery(async () => {
+    if (!id) return { checkouts: [], submissions: new Map(), batches: [], draft: undefined, resolutions: new Map() };
+    const [checkouts, submissions, batches, resolutions] = await Promise.all([
+      db.checkouts.where('workspaceId').equals(id).toArray(),
+      db.submissions.where('workspaceId').equals(id).toArray(),
+      db.batches.where('workspaceId').equals(id).toArray(),
+      db.resolutions.where('workspaceId').equals(id).toArray(),
+    ]);
+    checkouts.sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
+    return {
+      checkouts,
+      submissions: new Map(submissions.map((s) => [s.documentId, s])),
+      batches,
+      draft: batches.find((b) => b.status === 'draft'),
+      resolutions: new Map(resolutions.map((r) => [r.batchId, r])),
+    };
   }, [id]);
 }
 

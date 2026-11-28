@@ -7,6 +7,7 @@ import { useI18n } from '../../i18n/I18nProvider.tsx';
 import { useRevision } from '../../storage/queries.ts';
 import { Badge, Loading, Notice, PageHeader } from '../../ui/Page.tsx';
 import { stockStatus } from '../inventory/status.ts';
+import { Provenance } from './Provenance.tsx';
 
 /** A past (or the current) revision, strictly read-only. */
 export function RevisionPage() {
@@ -106,6 +107,8 @@ export function RevisionPage() {
           </div>
         </dl>
       </section>
+
+      {revision.operation.type === 'merge.applied' && <Provenance operation={revision.operation} revision={revision} />}
 
       <section aria-labelledby="rev-items" className="section">
         <h2 id="rev-items" className="section-title">

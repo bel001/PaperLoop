@@ -4,6 +4,8 @@ import { workspacePath } from '../../app/WorkspaceRoute.tsx';
 import { format } from '../../i18n/dictionary.ts';
 import { useI18n } from '../../i18n/I18nProvider.tsx';
 import { Badge } from '../../ui/Page.tsx';
+import { GitMerge } from 'lucide-react';
+import { shortId } from '../documents/lookup.ts';
 
 interface RevisionListProps {
   /** All revisions of the workspace in ascending order (needed for "before" names). */
@@ -34,6 +36,11 @@ export function RevisionList({ revisions, currentId, limit }: RevisionListProps)
               {revision.id === currentId && <Badge tone="current">{t.history.currentBadge}</Badge>}
             </p>
             <p className="revision-list__change">{f.operation(revision.operation, before, revision.state.items)}</p>
+            {revision.operation.type === 'merge.applied' && (
+              <p className="revision-list__note small">
+                <GitMerge aria-hidden="true" className="inline-icon" /> {revision.operation.sources.map((s) => shortId(s.documentId)).join(' · ')}
+              </p>
+            )}
             {revision.operation.type === 'stock.adjusted' && revision.operation.note && (
               <p className="revision-list__note muted small">“{revision.operation.note}”</p>
             )}

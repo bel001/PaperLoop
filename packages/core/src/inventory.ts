@@ -1,5 +1,6 @@
 import { isItemId, type ItemId } from './ids.ts';
 import { validateQuantity, type QuantityErrorCode } from './quantity.ts';
+import { aggregateEffects, effectsKey, type MergeAppliedOperation } from './provenance.ts';
 import { err, ok, type Result } from './result.ts';
 import { isReasonFor, isUnitCode, type Direction, type ReasonCode, type UnitCode } from './units.ts';
 
@@ -51,7 +52,8 @@ export type Operation =
       readonly note: string;
     }
   | { readonly type: 'item.archived'; readonly itemId: ItemId }
-  | { readonly type: 'item.restored'; readonly itemId: ItemId };
+  | { readonly type: 'item.restored'; readonly itemId: ItemId }
+  | MergeAppliedOperation;
 
 export type OperationType = Operation['type'];
 
@@ -198,10 +200,48 @@ export function applyOperation(state: InventoryState, operation: Operation): Res
       if (!current.archived) return fail('item.notArchived');
       return ok(withItem(state, { ...current, archived: false }));
     }
+    case 'merge.applied':
+      return applyMerge(state, operation);
 
     default:
       return fail('operation.invalid');
   }
+}
+
+/**
+ * Applies a confirmed merge. The operation must be self-consistent (its
+ * effects equal the aggregated outcomes of its sources) and the effects must
+ * be valid on this state: items exist and are active, withdrawals fit the
+ * current stock before any addition is counted, and results stay in bounds.
+ */
+function applyMerge(state: InventoryState, operation: MergeAppliedOperation): Result<InventoryState, DomainError> {
+  const aggregated = aggregateEffects(operation.sources);
+  if (!aggregated.ok || effectsKey(aggregated.value) !== effectsKey(operation.effects)) return fail('operation.invalid');
+  let next = state;
+  for (const effect of operation.effects) {
+    const current = next.items[effect.itemId];
+    if (!current) return fail('item.notFound');
+    if (current.archived) return fail('item.archived');
+    if (effect.withdrawn > current.quantity) {
+      return fail('stock.insufficient', { available: current.quantity, requested: effect.withdrawn });
+    }
+    const quantity = current.quantity - effect.withdrawn + effect.added;
+    if (validateQuantity(quantity, { allowZero: true })) return fail('quantity.tooLarge', { field: 'result' });
+    let name = current.name;
+    if (effect.set.name !== undefined) {
+      const nameError = checkName(effect.set.name);
+      if (nameError) return fail(nameError);
+      name = normalizeText(effect.set.name);
+    }
+    let minimum = current.minimum;
+    if (effect.set.minimum !== undefined) {
+      const minimumError = validateQuantity(effect.set.minimum, { allowZero: true });
+      if (minimumError) return fail(minimumError, { field: 'minimum' });
+      minimum = effect.set.minimum + 0;
+    }
+    next = withItem(next, { ...current, quantity, name, minimum });
+  }
+  return ok(next);
 }
 
 /** Items sorted by name (locale-independent code-point order) for stable output. */

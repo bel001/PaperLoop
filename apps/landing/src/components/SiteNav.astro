@@ -174,16 +174,22 @@ const sections = [
     gap: var(--pl-space-4);
     min-height: 4.5rem;
   }
+  /* The brand is the only item that may shrink, so the menu and actions always
+     fit inside the container on narrow phones, also with classic scrollbars. */
   .brand {
     align-items: center;
     border-radius: var(--pl-radius-sm);
     display: inline-flex;
-    flex: none;
+    flex: 0 1 auto;
     min-height: var(--pl-touch-target);
+    min-width: 0;
   }
   .logo {
     display: block;
     height: 2rem;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
     width: auto;
   }
   .logo--dark {

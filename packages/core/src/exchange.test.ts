@@ -32,7 +32,8 @@ test('import rejects wrong format, version, extra keys, broken chains, and wrong
   };
   assert.equal(code(null), 'import.format');
   assert.equal(code({ ...sample(), format: 'other' }), 'import.format');
-  assert.equal(code({ ...sample(), version: 2 }), 'import.version');
+  // Phase 04 added version 2; versions 1 and 2 are accepted, anything else is not.
+  assert.equal(code({ ...sample(), version: 3 }), 'import.version');
   assert.equal(code({ ...sample(), extra: true }), 'import.shape');
 
   const reordered = sample();

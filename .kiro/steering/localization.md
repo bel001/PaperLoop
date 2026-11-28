@@ -51,5 +51,6 @@ PaperLoop ships in **English (`en`, default)** and **Spanish (`es`)**. Spanish i
 | Conflict resolution | Resolución de conflictos |
 | Printable document | Documento imprimible |
 | Settings | Configuración |
+| Docs (bottom-navigation label for Documents only) | Docs |
 
 Add new terms here before using them in the UI.

@@ -1,4 +1,4 @@
-import type { DomainErrorCode, ImportErrorCode } from '@paperloop/core';
+import type { DocumentErrorCode, DomainErrorCode, ImportErrorCode, MergeErrorCode, ResolutionIssueCode } from '@paperloop/core';
 
 export type StorageErrorCode =
   | 'revision.stale'
@@ -10,11 +10,16 @@ export type StorageErrorCode =
   | 'workspace.notArchived'
   | 'workspace.confirmMismatch'
   | 'import.tooLarge'
+  | 'merge.stale'
+  | 'merge.notReady'
+  | 'batch.notFound'
+  | 'batch.notDraft'
+  | 'storage.upgradeFailed'
   | 'storage.quotaExceeded'
   | 'storage.unavailable'
   | 'storage.failed';
 
-export type AppErrorCode = DomainErrorCode | ImportErrorCode | StorageErrorCode;
+export type AppErrorCode = DomainErrorCode | ImportErrorCode | StorageErrorCode | DocumentErrorCode | MergeErrorCode | ResolutionIssueCode;
 
 export interface AppError {
   readonly code: AppErrorCode;
@@ -37,7 +42,6 @@ const UNAVAILABLE = new Set([
   'MissingAPIError',
   'InvalidStateError',
   'VersionError',
-  'UpgradeError',
   'NotFoundError',
   'SecurityError',
 ]);
@@ -53,6 +57,8 @@ export function toAppError(error: unknown): AppError {
   // A unique-index collision on [workspaceId+sequence] means another writer
   // committed the same sequence first.
   if (names.some((n) => n === 'ConstraintError')) return { code: 'revision.stale' };
+  // A failed version upgrade is rolled back by IndexedDB: the old data is intact.
+  if (names.some((n) => n === 'UpgradeError')) return { code: 'storage.upgradeFailed' };
   if (names.some((n) => UNAVAILABLE.has(n))) return { code: 'storage.unavailable' };
   return { code: 'storage.failed' };
 }

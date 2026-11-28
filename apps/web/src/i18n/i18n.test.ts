@@ -36,7 +36,15 @@ test('every error code the app can produce has a message in both languages', () 
     'sku.tooLong', 'note.tooLong', 'unit.invalid', 'unit.changeWithStock', 'reason.invalid', 'stock.insufficient', 'changes.empty',
     'operation.invalid', 'import.notJson', 'import.format', 'import.version', 'import.shape', 'import.chain', 'import.replay',
     'import.currentRevision', 'revision.stale', 'workspace.notFound', 'workspace.exists', 'workspace.archived', 'workspace.nameEmpty',
-    'workspace.nameTooLong', 'workspace.notArchived', 'workspace.confirmMismatch', 'import.tooLarge', 'storage.quotaExceeded', 'storage.unavailable', 'storage.failed',
+    'workspace.nameTooLong', 'workspace.notArchived', 'workspace.confirmMismatch', 'import.tooLarge', 'import.documents', 'storage.quotaExceeded',
+    'storage.upgradeFailed', 'checkout.noItems', 'checkout.tooManyItems', 'checkout.duplicateItem', 'checkout.itemUnavailable',
+    'checkout.invalidLocale', 'base.missing', 'base.notAncestor', 'document.unknown', 'document.crossWorkspace', 'document.notOpen',
+    'document.cancelled', 'document.identityMismatch', 'document.notPending', 'submission.shape', 'submission.identityMismatch',
+    'submission.itemNotInDocument', 'submission.duplicateChange', 'submission.unsupportedField', 'submission.tooManyChanges',
+    'submission.payloadMismatch', 'batch.empty', 'batch.duplicateDocument', 'batch.notFound', 'batch.notDraft', 'merge.stale',
+    'merge.notReady', 'resolution.unknownChange', 'resolution.invalidAction', 'resolution.amountInvalid',
+    'resolution.amountExceedsRequest', 'resolution.reasonRequired', 'resolution.insufficientStock', 'resolution.invalidChoice',
+    'resolution.tooLarge', 'storage.unavailable', 'storage.failed',
   ] as const;
   for (const code of codes) {
     const [group, key] = code.split('.') as [string, string];
