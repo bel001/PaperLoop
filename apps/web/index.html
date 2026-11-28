@@ -10,8 +10,19 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Static title: index.html cannot import identity.ts. Keep in sync with PRODUCT_NAME. -->
     <title>PaperLoop</title>
+    <!-- Applies the saved theme before the first paint (no flash). Mirrors applyTheme() in src/preferences.ts. -->
+    <script>
+      try {
+        var theme = localStorage.getItem('paperloop.theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    </script>
   </head>
   <body>
+    <noscript>
+      <p lang="en">PaperLoop needs JavaScript to run: it keeps your inventory in this browser.</p>
+      <p lang="es">PaperLoop necesita JavaScript para funcionar: guarda tu inventario en este navegador.</p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

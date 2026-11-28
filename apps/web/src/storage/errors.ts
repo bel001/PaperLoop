@@ -1,0 +1,58 @@
+import type { DomainErrorCode, ImportErrorCode } from '@paperloop/core';
+
+export type StorageErrorCode =
+  | 'revision.stale'
+  | 'workspace.notFound'
+  | 'workspace.exists'
+  | 'workspace.archived'
+  | 'workspace.nameEmpty'
+  | 'workspace.nameTooLong'
+  | 'workspace.notArchived'
+  | 'workspace.confirmMismatch'
+  | 'import.tooLarge'
+  | 'storage.quotaExceeded'
+  | 'storage.unavailable'
+  | 'storage.failed';
+
+export type AppErrorCode = DomainErrorCode | ImportErrorCode | StorageErrorCode;
+
+export interface AppError {
+  readonly code: AppErrorCode;
+  readonly details?: Readonly<Record<string, string | number>>;
+}
+
+/** Thrown inside a transaction to abort it with a typed error. */
+export class AbortTransaction extends Error {
+  readonly appError: AppError;
+  constructor(appError: AppError) {
+    super(appError.code);
+    this.name = 'AbortTransaction';
+    this.appError = appError;
+  }
+}
+
+const UNAVAILABLE = new Set([
+  'OpenFailedError',
+  'DatabaseClosedError',
+  'MissingAPIError',
+  'InvalidStateError',
+  'VersionError',
+  'UpgradeError',
+  'NotFoundError',
+  'SecurityError',
+]);
+
+/** Maps Dexie/DOM errors to stable, translatable codes. */
+export function toAppError(error: unknown): AppError {
+  if (error instanceof AbortTransaction) return error.appError;
+  const names = [
+    (error as { name?: unknown })?.name,
+    (error as { inner?: { name?: unknown } })?.inner?.name,
+  ].filter((n): n is string => typeof n === 'string');
+  if (names.some((n) => n === 'QuotaExceededError')) return { code: 'storage.quotaExceeded' };
+  // A unique-index collision on [workspaceId+sequence] means another writer
+  // committed the same sequence first.
+  if (names.some((n) => n === 'ConstraintError')) return { code: 'revision.stale' };
+  if (names.some((n) => UNAVAILABLE.has(n))) return { code: 'storage.unavailable' };
+  return { code: 'storage.failed' };
+}
