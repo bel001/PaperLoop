@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 04 (physical branches and merge engine). This document describes what exists now and marks planned parts explicitly.
+Status: Phase 05 (printing, QR identification, and scanning). This document describes what exists now and marks planned parts explicitly.
 
 ## Monorepo
 
@@ -26,7 +26,9 @@ graph TD
 | `apps/web` | Implemented (Phase 03) | The PaperLoop application: inventory workspaces with revisions, stored in IndexedDB. React 19, Vite 8, React Router, Dexie. Offline-first PWA planned (Phase 06) |
 | `packages/brand` | Implemented (Phase 01) | Design tokens, self-hosted fonts, contrast tests, approved logo family, icons, social images. Used by both apps via `workspace:*` |
 | `packages/core` | Implemented (Phases 03–04) | Pure TypeScript domain model: IDs, quantities, units, operations, revisions, summaries, document checkouts, submissions, three-way merge planning, provenance, export format. No DOM, React, storage, or translated text |
-| `packages/*` (others) | Planned | Shared libraries, see [`packages/README.md`](../packages/README.md) |
+| `packages/documents` | Implemented (Phase 05) | Template v1 geometry, QR payload, mark interpretation, A4 PDF rendering (pdf-lib, qrcode-generator) |
+| `packages/vision` | Implemented (Phase 05) | Local image processing: QR decoding (jsQR), adaptive threshold, fiducials, homography, mark sampling, quality |
+| `packages/ui` | Planned | Shared React components, see [`packages/README.md`](../packages/README.md) |
 | `marketing/` | Brand guidelines (Phase 01) | Brand and launch materials, never imported by apps |
 | `docs/` | Implemented | Technical docs (English) and user docs (`en/`, `es/`) |
 | `.kiro/` | Implemented | Kiro steering, specs, and hooks |
@@ -152,17 +154,41 @@ Backup before upgrades: export every workspace from **Workspaces → Export** (o
 
 Exports add `documents: { checkouts, submissions, batches, resolutions }`. Version 1 files still import (with no documents). Import validates, in order: shape, the revision chain and the replay of every operation (snapshots are never trusted), then the documents: base snapshots, fingerprints, statuses, and that each merge source refers to exactly one merged document whose stored submission it repeats unchanged. Import as a copy remaps workspace, revision, operation, document, branch, and batch IDs everywhere, including decision keys, and recomputes fingerprints. Printed papers belong to the original workspace, not to the copy.
 
+## Printing and scanning (Phase 05)
+
+Spec: [`.kiro/specs/document-engine-and-vision/`](../.kiro/specs/document-engine-and-vision/). Everything runs on the device; no image leaves it, and none is stored.
+
+```mermaid
+graph LR
+  C["Checkout"] -->|"@paperloop/documents/pdf (lazy)"| P["A4 PDF: QR + fiducials + mark grids"]
+  P -->|print, mark with a pen| F["Photo or image file"]
+  F -->|"@paperloop/vision (lazy)"| R["QR text, homography, dark fractions, quality"]
+  R -->|readMarks| V["Values: read / empty / unclear"]
+  V -->|person checks and corrects| S["submitDocument (entryMethod 'scan')"]
+  S --> M["Review batch and merge (Phase 04 engine)"]
+```
+
+- **Template v1** (`packages/documents/src/template.ts`): A4 in millimeters. Four solid 8 mm fiducials at the corners, a 32 mm QR code (error correction M) at the top right, and up to `MAX_PRINTABLE_ITEMS = 8` item blocks of 25 mm. Each item has two fields, Withdraw and Received; each field is three rows (hundreds, tens, units) of ten circles (radius 1.8 mm). The layout depends only on the template version and the line count, so the scanner recomputes it from the stored checkout. Printed text is never read.
+- **QR payload**: `PL1:<documentId>:<templateVersion>:<check>`, where `check` is FNV-1a 32-bit over document, branch, workspace, base revision, and template version. It is identical in both languages. A code from another workspace copy, another base revision, or a damaged code is refused (`qr.mismatch`, `qr.format`, `qr.template`). It detects mix-ups, not forgery.
+- **PDF** (`@paperloop/documents/pdf`, pdf-lib): standard Helvetica and Courier (WinAnsi, so Spanish accents print; other characters print as `?`). Black on white, no embedded fonts or images, deterministic bytes for the same checkout. Labels follow the document's language.
+- **Recognition** (`packages/vision`, no OpenCV): downscale to at most 1600 px and convert to gray; decode the QR with jsQR (retrying on a smoothed, a larger, and a half-size copy); fit a first homography to the QR corners; binarize with an adaptive (Bradley–Roth) threshold; find dark connected components; keep up to five plausible candidates per corner (squarish, solid, about 8 mm, on lighter surroundings); choose the combination of four whose homography reproduces the QR corners within 4 mm and lands on the most printed circle outlines; measure the dark fraction inside each circle (radius 1.1 mm).
+- **Mark interpretation** (`marks.ts`): a circle is filled at ≥ 0.45 and faint at 0.20–0.45. A row with exactly one filled circle and no faint one is a digit; no marks is empty; anything else is unclear. A field with an unclear row is unclear and must be typed by a person. Empty rows count as 0 when another row of the field is filled. The design goal is that a field is read exactly or reported unclear, never read as a different number (property P19).
+- **Quality**: `good`, `check`, or `poor` from fiducials found, geometric consistency (QR corner error, circle alignment), edge blur, paper brightness, contrast, and resolution. Poor pages are still shown, with the reasons, so a person can decide to retake the photo.
+- **Submission**: `entryMethod: 'scan'` with `scan: ScanEvidence` (image SHA-256, capture time, camera or upload, template version, QR text, quality, and for every field its status, recognized value, confidence, and confirmed value, plus whether anything was corrected). Core checks that the evidence describes exactly the document's lines and that the confirmed values are exactly the submitted changes. The merge source repeats the evidence and import checks that it equals the stored submission's.
+- **Duplicates**: decided by `contentKey` (identity, changes, note), which ignores the entry method and the evidence. Rescanning a page, or scanning one that was typed in, is a duplicate with no write; different values are `submission.payloadMismatch`. Manual payloads keep their Phase 04 canonical text and fingerprint, so existing data and exports are valid without migration. No new tables.
+- **Loading**: the scanner route and `@paperloop/vision` are a separate chunk; pdf-lib and the QR encoder load only when a PDF is requested.
+
 ## Application structure (`apps/web`, Phase 03)
 
 | Path | Contents |
 | --- | --- |
 | `src/app/` | Router, shell (sidebar, top bar, bottom navigation), workspace route, database gate |
-| `src/features/` | Workspaces, overview, inventory (table, cards, dialogs), history, settings, planned pages |
+| `src/features/` | Workspaces, overview, inventory (table, cards, dialogs), documents (PDF download, transcription), scanner, review, history, settings, "More" |
 | `src/storage/` | Dexie schema, repository, error mapping, live queries |
 | `src/i18n/` | Typed `en`/`es` dictionaries, provider, `Intl` formatters |
 | `src/ui/` | Dialog (native `<dialog>`), field, toasts, page header, notices |
 
-Routes: `/workspaces`, `/settings`, `/w/:id` (overview), `/w/:id/inventory`, `/w/:id/documents`, `/w/:id/documents/:documentId`, `/w/:id/documents/:documentId/transcribe`, `/w/:id/conflicts` (review batch), `/w/:id/history` (branch graph and revisions), `/w/:id/history/:revisionId` (read-only, with provenance for merges), `/w/:id/scanner` (planned page with no actions), `/w/:id/more` (mobile).
+Routes: `/workspaces`, `/settings`, `/w/:id` (overview), `/w/:id/inventory`, `/w/:id/documents`, `/w/:id/documents/:documentId`, `/w/:id/documents/:documentId/transcribe`, `/w/:id/conflicts` (review batch), `/w/:id/history` (branch graph and revisions), `/w/:id/history/:revisionId` (read-only, with provenance for merges), `/w/:id/scanner` (camera or image upload, review, and submission; lazily loaded), `/w/:id/more` (mobile).
 
 ## Marketing site (Phase 02)
 
@@ -182,9 +208,6 @@ Routes: `/workspaces`, `/settings`, `/w/:id` (overview), `/w/:id/inventory`, `/w
 ## Planned architecture (not implemented)
 
 - **Offline-first app (Phase 06):** service worker and web app manifest. IndexedDB persistence exists since Phase 03.
-- **Change extraction (Phase 05):** scanning a document will produce the same `SubmissionPayload` that manual transcription produces today, with `entryMethod: 'scan'`. Checkouts, merging, and provenance (Phase 04) do not change.
-- **Paper round-trip (Phase 05):** PDF and QR generation in `packages/documents`, scanning and recognition in `packages/vision`.
-
 - **Deployment (Phase 07):** each app deployed separately as a static site. HTTPS is required for the app's service worker.
 
 ## Privacy

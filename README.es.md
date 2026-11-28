@@ -19,7 +19,7 @@ PaperLoop se desarrolla para el hackathon Kiroween 2026 (categoría Frankenstein
 
 ## Estado
 
-**Fase 04: ramas físicas y motor de conciliación.** La aplicación (`apps/web`) gestiona espacios de inventario con una revisión inmutable por cada cambio. Los documentos físicos salen de una revisión (cada uno es una rama con su propio ID). Los documentos devueltos se cargan por **transcripción manual**, se revisan en lotes con detección de conflictos a tres bandas que respeta el stock, y se concilian en una nueva revisión que conserva los pedidos originales, las decisiones y los documentos de origen. Los datos se guardan solo en este navegador (IndexedDB). **No se sincronizan** y no hay servidor. La impresión, los códigos QR y el escaneo están **planificados, todavía no implementados** (Fase 05). Aún no hay un despliegue público.
+**Fase 05: impresión y escaneo.** La aplicación (`apps/web`) gestiona espacios de inventario con una revisión inmutable por cada cambio. Los documentos físicos salen de una revisión (cada uno es una rama con su propio ID). Cada documento se descarga como un PDF A4 con un código QR y círculos para rellenar. Una página devuelta se **escanea** con la cámara del teléfono o un archivo de imagen y se lee en el dispositivo (reconocimiento restringido de marcas, sin OCR ni servicios externos), o se **transcribe a mano**. Una persona revisa cada valor; luego los documentos se revisan en lotes con detección de conflictos a tres bandas que respeta el stock y se concilian en una nueva revisión que conserva los pedidos originales, las decisiones, los documentos de origen y los registros de escaneo. Los datos se guardan solo en este navegador (IndexedDB). **No se sincronizan** y no hay servidor. El escaneo se verificó con imágenes generadas a partir de los PDF reales con distorsiones de foto simuladas, todavía no con papel impreso fotografiado con un teléfono. Aún no hay un despliegue público.
 
 | Capacidad | Estado |
 | --- | --- |
@@ -36,7 +36,7 @@ PaperLoop se desarrolla para el hackathon Kiroween 2026 (categoría Frankenstein
 | Sincronización entre dispositivos o usuarios | No disponible (los datos quedan en este navegador) |
 | Documentos físicos como ramas, transcripción manual, envío idempotente | Implementado (Fase 04) |
 | Conciliación a tres bandas con reglas de stock, revisión de conflictos, asignaciones, procedencia | Implementado (Fase 04) |
-| Generación de PDF y QR, escaneo, visión por computadora | Planificado (Fase 05) |
+| Generación de PDF A4 y QR, escaneo con cámara o imagen, reconocimiento restringido de marcas, revisión humana, procedencia del escaneo | Implementado (Fase 05; falta la aceptación con impresora y teléfono reales) |
 | PWA completa sin conexión | Planificado (Fase 06) |
 
 ## Requisitos previos

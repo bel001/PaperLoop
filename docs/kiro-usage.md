@@ -154,6 +154,23 @@ Before committing, the owner asked for four corrections: the Spanish "Documentos
 
 Kiro's command sandbox then failed on every command (`grant_rw … failed (0x80070002)`): it still referenced temporary files Kiro had deleted at the end of a previous phase. Recreating them only revealed more missing names, and reloading the IDE did not help. The owner ran the validation commands in their own PowerShell, and Kiro finished the corrections with its file tools only. Temporary files now go to the ignored `.playwright-mcp/tmp/` folder and are not deleted mid-session.
 
+## Phase 05: printing, QR identification, and scanning
+
+### Spec and choices
+
+`.kiro/specs/document-engine-and-vision/` is a Quick Spec written after Kiro compared candidate libraries on the npm registry (versions, licenses, dependencies). It chose `pdf-lib`, `qrcode-generator` (no dependencies, instead of `qrcode`, which pulls in a CLI parser and a PNG encoder), and `jsqr`, and no OpenCV: the page is designed for the recognizer (four solid corner squares, a QR code, open circles), so a homography and point sampling are enough. Recognition is constrained to filled circles; there is no handwriting recognition.
+
+### Findings Kiro surfaced during the work
+
+- **Property P19 counterexample 1 (seed `20261205`).** A page with a slight keystone and one mark read `0` instead of `2`. The first fiducial search took the nearest dark blob to each predicted corner one at a time; on the far corners it picked the photo background, so the page geometry was off by several millimeters. The search now keeps a few candidates per corner and checks every combination against the QR corners.
+- **P19 counterexample 2 (same seed, with uneven light).** The QR check alone still accepted a wrong corner. The recognizer now also verifies a geometry by how many printed circle outlines it lands on, and rejects candidates that do not sit on lighter paper. P19 then passed: 14 synthetic pages decoded, 105 of 106 fields read exactly, 1 reported unclear, none read as a different number.
+- **A blur metric that measured noise.** Sensor noise made sharp synthetic pages look blurred, so the edge profile is now averaged along a 5 mm strip.
+- **The browser harness itself was wrong at first.** The first walkthrough drew the simulated photo in horizontal strips, which left the page sheared. The scanner graded it poor and left both fields unclear rather than guessing; the harness was then rewritten to apply a true perspective warp.
+
+### Browser walkthrough with Playwright MCP
+
+The images were rendered with pdf.js from the PDFs the app actually downloaded, with pen marks drawn in and simulated photo effects (perspective, rotation, blur, noise, side shadow). They are synthetic, not photographs of printed paper. Kiro ran the 10-box scenario through the UI (27 checks): two PDFs from the same revision (English and Spanish), marks 7 and 6, QR codes decoded, both values read with quality "good" (one by upload in English, one through the camera input on a 360 px screen in Spanish), a shortage of 3 with no revision written, allocations 6 + 4 into one revision with 0 boxes left, provenance with the original requests and both scan records, rescans of both pages refused as duplicates with no write, a rescan reading 8 refused as different content, an image with no QR code refused, and a curled page graded poor with its value left for a person.
+
 ### Not used yet
 
 Agent hooks, Kiro Powers, and MCP servers other than Playwright. Future entries will record them when they are actually used.

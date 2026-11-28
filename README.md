@@ -17,7 +17,7 @@ PaperLoop is built for the Kiroween 2026 hackathon (Frankenstein category).
 
 ## Status
 
-**Phase 04: physical branches and merge engine.** The application (`apps/web`) manages inventory workspaces with an immutable revision for every change. Physical documents are checkouts of a revision (each one a branch with its own ID). Returned documents are entered by **manual transcription**, reviewed in batches with three-way, inventory-aware conflict detection, and merged into a new revision that keeps the original requests, the decisions, and the source documents. Data lives only in this browser (IndexedDB). It is **not synced** and there is no server. Printing, QR codes, and scanning are **planned, not implemented yet** (Phase 05). There is no public deployment yet.
+**Phase 05: printing and scanning.** The application (`apps/web`) manages inventory workspaces with an immutable revision for every change. Physical documents are checkouts of a revision (each one a branch with its own ID). Each document downloads as an A4 PDF with a QR code and circles to fill in. A returned page is **scanned** with the phone camera or an image file and read on the device (constrained mark recognition, no OCR, no external service), or **transcribed by hand**. A person checks every value, then documents are reviewed in batches with three-way, inventory-aware conflict detection and merged into a new revision that keeps the original requests, the decisions, the source documents, and the scan records. Data lives only in this browser (IndexedDB). It is **not synced** and there is no server. Scanning has been verified on images rendered from the generated PDFs with simulated photo distortions, not yet on printed paper photographed with a phone. There is no public deployment yet.
 
 | Capability | Status |
 | --- | --- |
@@ -34,7 +34,7 @@ PaperLoop is built for the Kiroween 2026 hackathon (Frankenstein category).
 | Sync between devices or users | Not available (data stays in this browser) |
 | Physical documents as branches, manual transcription, idempotent submission | Implemented (Phase 04) |
 | Three-way merge with stock rules, conflict review, allocations, provenance | Implemented (Phase 04) |
-| PDF and QR generation, scanning, computer vision | Planned (Phase 05) |
+| A4 PDF and QR generation, camera or image scanning, constrained mark recognition, human review, scan provenance | Implemented (Phase 05; real printer and phone acceptance pending) |
 | Complete offline PWA | Planned (Phase 06) |
 
 ## Prerequisites

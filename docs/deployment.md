@@ -35,11 +35,11 @@ These are blocking requirements. Do not publish `apps/web` until each one is don
 
 | Requirement | Why | Status |
 | --- | --- | --- |
-| Ship third-party license notices with the built app, including the contents of Dexie's `NOTICE` file (for example a `licenses.txt` next to `index.html`) | Apache-2.0 section 4(d) requires redistributions of `dexie` to include its `NOTICE` contents. See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Open |
+| Ship third-party license notices with the built app, including the contents of Dexie's `NOTICE` file and the license texts of the Phase 05 libraries that ship (`pdf-lib`, `qrcode-generator`, `jsqr`, `pako`, `tslib`) (for example a `licenses.txt` next to `index.html`) | Apache-2.0 section 4(d) requires redistributions of `dexie` to include its `NOTICE` contents. See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Open |
 | Configure the host to serve `index.html` for every unknown path | Routes such as `/w/<id>/inventory` exist only in the client router. Without the fallback, reloading those pages returns 404 | Open |
 
 ### Optimization tasks (Phase 07)
 
 | Task | Current measurement |
 | --- | --- |
-| Reduce the initial JavaScript bundle below Vite's 500 KB warning, for example by splitting routes with dynamic `import()` | 608.1 KB minified, 183.0 KB gzip in one chunk (Phase 04, local build; 522.2 KB and 161.6 KB in Phase 03). Most of it is React DOM, React Router, and Dexie. Vite prints a chunk-size warning on every build |
+| Reduce the initial JavaScript bundle below Vite's 500 KB warning, for example by splitting routes with dynamic `import()` | 629.9 KB minified, 189.8 KB gzip in the main chunk (Phase 05, local build; 608.1 KB and 183.0 KB in Phase 04). The scanner (13.4 KB) and image processing (140.7 KB) and the PDF engine (443.8 KB) are separate chunks loaded on demand. Most of it is React DOM, React Router, and Dexie. Vite prints a chunk-size warning on every build |
