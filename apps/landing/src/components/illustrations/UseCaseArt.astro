@@ -1,0 +1,177 @@
+---
+// Original, decorative scenario illustrations (no real organizations).
+interface Props {
+  scene: 0 | 1 | 2;
+}
+const { scene } = Astro.props;
+---
+
+<svg class="usecase-art" viewBox="0 0 320 220" aria-hidden="true" focusable="false">
+  {
+    scene === 0 && (
+      <g>
+        <rect class="sky" x="0" y="0" width="320" height="220" />
+        <rect class="crate" x="34" y="112" width="74" height="62" />
+        <rect class="crate" x="112" y="112" width="74" height="62" />
+        <rect class="crate crate--top" x="72" y="50" width="74" height="62" />
+        <path class="strap" d="M34 143h74M112 143h74M72 81h74" />
+        <g transform="rotate(6 250 120)">
+          <path class="sheet" d="M206 40h68l18 18v130h-86Z" />
+          <path class="fold fold--yellow" d="M274 40v18h18Z" />
+          <path class="ruled" d="M218 76h58M218 100h58M218 124h58M218 148h58" />
+          <path class="tick" d="M220 72l5 5 9-10M220 96l5 5 9-10M220 120l5 5 9-10" />
+          <path class="cross" d="M222 142l10 10M232 142l-10 10" />
+        </g>
+        <path class="ground" d="M0 174H320" />
+      </g>
+    )
+  }
+  {
+    scene === 1 && (
+      <g>
+        <rect class="sky sky--blue" x="0" y="0" width="320" height="220" />
+        <path class="shelf" d="M20 70H190M20 130H190M20 190H190M30 40V196M180 40V196" />
+        <rect class="box" x="44" y="40" width="40" height="30" />
+        <rect class="box box--alt" x="92" y="46" width="34" height="24" />
+        <rect class="box" x="134" y="38" width="38" height="32" />
+        <rect class="box box--alt" x="48" y="100" width="56" height="30" />
+        <rect class="box" x="114" y="96" width="56" height="34" />
+        <rect class="box" x="44" y="160" width="44" height="30" />
+        <rect class="box box--alt" x="98" y="164" width="70" height="26" />
+        <g transform="rotate(-5 258 118)">
+          <rect class="board" x="210" y="48" width="96" height="140" rx="6" />
+          <rect class="clip" x="240" y="40" width="36" height="16" rx="4" />
+          <path class="sheet" d="M220 64h76v114h-76Z" />
+          <path class="ruled" d="M230 88h56M230 108h56M230 128h56M230 148h56" />
+          <path class="pen" d="M262 84c6-6 14-6 14 2s-12 10-12 16" />
+          <path class="pen" d="M262 124h16M270 116v16" />
+        </g>
+      </g>
+    )
+  }
+  {
+    scene === 2 && (
+      <g>
+        <rect class="sky sky--yellow" x="0" y="0" width="320" height="220" />
+        <circle class="sun" cx="262" cy="52" r="26" />
+        <path class="hill" d="M0 150C60 112 120 112 180 140S280 168 320 132V220H0Z" />
+        <path class="rows" d="M10 196C70 170 130 166 190 184M30 210C90 186 150 184 220 200M120 220C170 202 220 198 300 212" />
+        <path class="plant" d="M46 158v-18M46 146c-6-2-10-8-10-14 8 2 10 8 10 14ZM46 146c6-2 10-8 10-14-8 2-10 8-10 14Z" />
+        <path class="plant" d="M96 150v-18M96 138c-6-2-10-8-10-14 8 2 10 8 10 14ZM96 138c6-2 10-8 10-14-8 2-10 8-10 14Z" />
+        <g transform="rotate(-8 214 118)">
+          <rect class="notebook" x="170" y="64" width="92" height="110" rx="4" />
+          <path class="sheet" d="M180 70h76v98h-76Z" />
+          <path class="ruled" d="M190 92h56M190 112h56M190 132h56M190 152h40" />
+          <path class="pen" d="M192 88l6-8 6 8 6-8 6 8" />
+          <path class="nosignal" d="M226 130l20 20M246 130l-20 20" />
+        </g>
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .usecase-art {
+    border: var(--pl-border-width-strong) solid var(--pl-deep-ink);
+    border-radius: var(--pl-radius-lg);
+    display: block;
+    height: auto;
+    width: 100%;
+  }
+  .sky {
+    fill: var(--pl-tangerine);
+  }
+  .sky--blue {
+    fill: var(--pl-electric-blue);
+  }
+  .sky--yellow {
+    fill: var(--pl-sun-yellow);
+  }
+  .crate,
+  .box {
+    fill: var(--pl-sun-yellow);
+    stroke: var(--pl-deep-ink);
+    stroke-width: 3;
+  }
+  .crate--top {
+    fill: var(--pl-white);
+  }
+  .box--alt {
+    fill: var(--pl-tangerine);
+  }
+  .strap,
+  .shelf {
+    fill: none;
+    stroke: var(--pl-deep-ink);
+    stroke-width: 3;
+  }
+  .shelf {
+    stroke: var(--pl-cloud-white);
+    stroke-width: 5;
+  }
+  .ground {
+    stroke: var(--pl-deep-ink);
+    stroke-width: 3;
+  }
+  .sheet {
+    fill: var(--pl-white);
+    stroke: var(--pl-deep-ink);
+    stroke-linejoin: round;
+    stroke-width: 3;
+  }
+  .fold {
+    stroke: var(--pl-deep-ink);
+    stroke-linejoin: round;
+    stroke-width: 3;
+  }
+  .fold--yellow {
+    fill: var(--pl-sun-yellow);
+  }
+  .ruled {
+    stroke: var(--pl-ink-200);
+    stroke-width: 2;
+  }
+  .tick,
+  .pen {
+    fill: none;
+    stroke: var(--pl-electric-blue);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3.5;
+  }
+  .cross,
+  .nosignal {
+    stroke: var(--pl-tangerine-700);
+    stroke-linecap: round;
+    stroke-width: 3.5;
+  }
+  .board,
+  .notebook {
+    fill: var(--pl-deep-ink);
+  }
+  .clip {
+    fill: var(--pl-ink-500);
+  }
+  .sun {
+    fill: var(--pl-tangerine);
+    stroke: var(--pl-deep-ink);
+    stroke-width: 3;
+  }
+  .hill {
+    fill: var(--pl-electric-blue);
+    stroke: var(--pl-deep-ink);
+    stroke-width: 3;
+  }
+  .rows {
+    fill: none;
+    stroke: var(--pl-cloud-white);
+    stroke-linecap: round;
+    stroke-width: 3;
+  }
+  .plant {
+    fill: var(--pl-sun-yellow);
+    stroke: var(--pl-deep-ink);
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+  }
+</style>

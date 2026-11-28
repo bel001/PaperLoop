@@ -1,0 +1,151 @@
+---
+import logoWhite from '@paperloop/brand/logo/paperloop-horizontal-dark.svg?url';
+import { PRODUCT_NAME } from '@paperloop/brand/identity';
+import { LINKS } from '../../config/site.ts';
+import { getDictionary, localePath, type Locale } from '../../i18n/index.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const all = getDictionary(locale);
+const t = all.footer;
+const sections = [
+  { id: 'how-it-works', label: all.nav.howItWorks },
+  { id: 'demo', label: all.nav.demo },
+  { id: 'use-cases', label: all.nav.useCases },
+  { id: 'technology', label: all.nav.technology },
+  { id: 'open-source', label: all.nav.openSource },
+  { id: 'faq', label: all.faq.eyebrow },
+];
+const project = [
+  { href: LINKS.repository, label: all.nav.github },
+  { href: locale === 'es' ? LINKS.readmeEs : LINKS.readme, label: t.readme },
+  { href: LINKS.architecture, label: t.architecture },
+  { href: locale === 'es' ? LINKS.brandGuidelinesEs : LINKS.brandGuidelines, label: t.brand },
+  { href: LINKS.license, label: t.license },
+];
+---
+
+<footer class="band footer" data-theme="dark">
+  <div class="container">
+    <div class="top">
+      <div class="brand">
+        <a href={localePath(locale)} class="logo-link">
+          <img src={logoWhite} alt={PRODUCT_NAME} width="200" height="40" />
+        </a>
+        <p class="tagline">{t.tagline}</p>
+        <p class="phase-status">{t.status}</p>
+      </div>
+      <nav aria-label={all.a11y.footerNav} class="cols">
+        <div>
+          <h2>{t.sections}</h2>
+          <ul>{sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2>{t.project}</h2>
+          <ul>{project.map((p) => <li><a href={p.href} rel="noopener">{p.label}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2>{t.language}</h2>
+          <ul>
+            <li><a href={localePath('en')} hreflang="en" lang="en" aria-current={locale === 'en' ? 'page' : undefined}>English</a></li>
+            <li><a href={localePath('es')} hreflang="es" lang="es" aria-current={locale === 'es' ? 'page' : undefined}>Español</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="bottom">
+      <p>© 2026 bel001 · <a href={LINKS.license} rel="noopener">{t.license}</a></p>
+      <p>{t.madeFor}</p>
+      <p class="muted">{t.trademark}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: clamp(3.5rem, 7vw, 5.5rem) var(--pl-space-6);
+  }
+  .top {
+    display: grid;
+    gap: var(--pl-space-7);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .logo-link {
+    border-radius: var(--pl-radius-sm);
+    display: inline-block;
+  }
+  .logo-link img {
+    display: block;
+    height: 2.5rem;
+    width: auto;
+  }
+  .tagline {
+    font-family: var(--pl-font-display);
+    font-size: var(--pl-text-2xl);
+    font-weight: var(--pl-font-weight-bold);
+    letter-spacing: -0.02em;
+    margin: var(--pl-space-4) 0 var(--pl-space-2);
+  }
+  .phase-status {
+    color: var(--pl-color-text-muted);
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-sm);
+    margin: 0;
+  }
+  .cols {
+    display: grid;
+    gap: var(--pl-space-5);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  h2 {
+    color: var(--pl-color-text-muted);
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-sm);
+    font-weight: var(--pl-font-weight-medium);
+    letter-spacing: 0;
+    margin: 0 0 var(--pl-space-3);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li a {
+    color: var(--pl-color-text);
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    text-decoration: none;
+  }
+  li a:hover,
+  .bottom a:hover {
+    text-decoration: underline;
+  }
+  li a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .bottom {
+    border-top: var(--pl-border-width) solid var(--pl-color-border);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--pl-text-sm);
+    gap: var(--pl-space-2) var(--pl-space-6);
+    margin-top: var(--pl-space-7);
+    padding-top: var(--pl-space-5);
+  }
+  .bottom p {
+    margin: 0;
+  }
+  .bottom a {
+    color: var(--pl-color-text);
+  }
+  @media (min-width: 60rem) {
+    .top {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+</style>

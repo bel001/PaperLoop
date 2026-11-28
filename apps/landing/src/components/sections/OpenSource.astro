@@ -1,0 +1,159 @@
+---
+import { LINKS } from '../../config/site.ts';
+import { getDictionary, type Locale } from '../../i18n/index.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale).openSource;
+---
+
+<section id="open-source" class="section band oss" data-theme="dark" aria-labelledby="oss-title">
+  <div class="container grid">
+    <div class="intro">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 id="oss-title" class="display-2">{t.title}</h2>
+      <p class="lede">{t.body}</p>
+      <div class="ctas">
+        <a class="btn btn--paper" href={LINKS.repository} rel="noopener">{t.repoCta}</a>
+        <a class="btn btn--secondary" href={LINKS.specs} rel="noopener">{t.specsCta}</a>
+        <a class="btn btn--secondary" href={LINKS.kiroUsage} rel="noopener">{t.kiroCta}</a>
+      </div>
+      <dl class="facts">
+        {
+          t.facts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <div class="side">
+      <h3>{t.kiroTitle}</h3>
+      <ol class="kiro">
+        {
+          t.kiro.map((k) => (
+            <li>
+              <h4>{k.name}</h4>
+              <p>{k.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <h3>{t.milestonesTitle}</h3>
+      <ul class="milestones">
+        {
+          t.milestones.map((m) => (
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" /></svg>
+              {m}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .oss {
+    --eyebrow-mark: var(--pl-electric-blue);
+  }
+  .grid {
+    display: grid;
+    gap: clamp(3rem, 6vw, 5rem);
+  }
+  .lede {
+    color: var(--pl-color-text-muted);
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pl-space-3);
+    margin-top: var(--pl-space-6);
+  }
+  .facts {
+    border-top: var(--pl-border-width) solid var(--pl-color-border);
+    display: grid;
+    gap: var(--pl-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    margin: var(--pl-space-7) 0 0;
+    padding-top: var(--pl-space-5);
+  }
+  .facts dt {
+    color: var(--pl-color-text-muted);
+    font-size: var(--pl-text-sm);
+  }
+  .facts dd {
+    font-family: var(--pl-font-mono);
+    margin: var(--pl-space-1) 0 0;
+    overflow-wrap: anywhere;
+  }
+  h3 {
+    font-size: var(--pl-text-2xl);
+    margin: 0 0 var(--pl-space-4);
+  }
+  .kiro {
+    counter-reset: kiro;
+    display: grid;
+    gap: var(--pl-space-3);
+    list-style: none;
+    margin: 0 0 var(--pl-space-7);
+    padding: 0;
+  }
+  .kiro li {
+    border: var(--pl-border-width) solid var(--pl-color-border);
+    border-left: 4px solid var(--pl-sun-yellow);
+    border-radius: var(--pl-radius-sm);
+    counter-increment: kiro;
+    padding: var(--pl-space-4);
+  }
+  .kiro h4 {
+    font-family: var(--pl-font-display);
+    font-size: var(--pl-text-lg);
+    margin: 0 0 var(--pl-space-1);
+  }
+  .kiro h4::before {
+    color: var(--pl-sun-yellow);
+    content: counter(kiro, decimal-leading-zero) ' ';
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-sm);
+  }
+  .kiro p {
+    color: var(--pl-color-text-muted);
+    margin: 0;
+  }
+  .milestones {
+    display: grid;
+    gap: var(--pl-space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .milestones li {
+    align-items: flex-start;
+    display: flex;
+    gap: var(--pl-space-3);
+  }
+  .milestones svg {
+    fill: none;
+    flex: none;
+    height: 1.25rem;
+    margin-top: 0.1rem;
+    stroke: var(--pl-color-success);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.2;
+    width: 1.25rem;
+  }
+  @media (min-width: 60rem) {
+    .grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+</style>

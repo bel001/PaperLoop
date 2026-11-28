@@ -1,0 +1,146 @@
+---
+// Original step illustrations for the four-step workflow (decorative).
+interface Props {
+  step: 0 | 1 | 2 | 3;
+}
+const { step } = Astro.props;
+---
+
+<svg class="step-icon" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+  {
+    step === 0 && (
+      <g>
+        <rect class="fill-blue stroke" x="14" y="44" width="92" height="44" rx="8" />
+        <path class="fill-paper stroke" d="M32 18h44l12 12v24H32Z" />
+        <path class="fill-yellow stroke" d="M76 18v12h12Z" />
+        <path class="fill-paper stroke" d="M30 74h60v32H30Z" />
+        <path class="line" d="M40 86h40M40 96h26" />
+        <circle class="fill-yellow" cx="94" cy="58" r="4" />
+      </g>
+    )
+  }
+  {
+    step === 1 && (
+      <g>
+        <path class="fill-paper stroke" d="M22 14h56l20 20v74H22Z" transform="rotate(-4 60 60)" />
+        <path class="fill-tangerine stroke" d="M78 14v20h20Z" transform="rotate(-4 60 60)" />
+        <path class="line" d="M34 46h48M34 62h48M34 78h30" transform="rotate(-4 60 60)" />
+        <path class="ink" d="M42 92l8 8 16-18" />
+        <path class="fill-ink" d="M84 104 108 58l8 4-24 46-9 4Z" />
+        <path class="fill-yellow" d="M106 56l3-6 8 4-3 6Z" />
+      </g>
+    )
+  }
+  {
+    step === 2 && (
+      <g>
+        <path class="fill-paper stroke" d="M24 26h50l16 16v62H24Z" />
+        <path class="line" d="M34 56h44M34 70h44M34 84h28" />
+        <rect class="fill-ink" x="58" y="10" width="50" height="94" rx="9" />
+        <rect class="fill-blue" x="63" y="20" width="40" height="72" rx="3" />
+        <path class="scanline" d="M60 54h46" />
+        <path class="corner" d="M68 28v-4h6M98 28v-4h-6M68 84v4h6M98 84v4h-6" />
+      </g>
+    )
+  }
+  {
+    step === 3 && (
+      <g>
+        <path class="track" d="M14 60h92" />
+        <path class="track track--a" d="M28 60c14 0 14-30 32-30s18 30 32 30" />
+        <path class="track track--b" d="M28 60c14 0 14 30 32 30s18-30 32-30" />
+        <circle class="fill-ink" cx="28" cy="60" r="9" />
+        <rect class="fill-tangerine stroke" x="50" y="20" width="20" height="20" rx="2" />
+        <rect class="fill-yellow stroke" x="50" y="80" width="20" height="20" rx="2" />
+        <circle class="fill-blue stroke" cx="94" cy="60" r="13" />
+        <path class="check" d="M88 60l4 4 8-8" />
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .step-icon {
+    display: block;
+    height: 100%;
+    overflow: visible;
+    width: 100%;
+  }
+  .stroke {
+    stroke: var(--pl-deep-ink);
+    stroke-linejoin: round;
+    stroke-width: 3;
+  }
+  .fill-blue {
+    fill: var(--pl-electric-blue);
+  }
+  .fill-paper {
+    fill: var(--pl-white);
+  }
+  .fill-yellow {
+    fill: var(--pl-sun-yellow);
+  }
+  .fill-tangerine {
+    fill: var(--pl-tangerine);
+  }
+  .fill-ink {
+    fill: var(--pl-deep-ink);
+  }
+  .line {
+    fill: none;
+    stroke: var(--pl-ink-300);
+    stroke-linecap: round;
+    stroke-width: 3;
+  }
+  .ink {
+    fill: none;
+    stroke: var(--pl-electric-blue);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 4;
+  }
+  .scanline {
+    animation: scan 2.4s var(--pl-ease-standard) infinite alternate;
+    stroke: var(--pl-sun-yellow);
+    stroke-linecap: round;
+    stroke-width: 3;
+  }
+  @keyframes scan {
+    from {
+      transform: translateY(-22px);
+    }
+    to {
+      transform: translateY(26px);
+    }
+  }
+  .corner {
+    fill: none;
+    stroke: var(--pl-cloud-white);
+    stroke-linecap: round;
+    stroke-width: 2.5;
+  }
+  .track {
+    fill: none;
+    stroke: var(--pl-deep-ink);
+    stroke-linecap: round;
+    stroke-width: 4;
+  }
+  .track--a {
+    stroke: var(--pl-tangerine-700);
+  }
+  .track--b {
+    stroke: var(--pl-yellow-800);
+  }
+  .check {
+    fill: none;
+    stroke: var(--pl-cloud-white);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scanline {
+      animation: none;
+    }
+  }
+</style>

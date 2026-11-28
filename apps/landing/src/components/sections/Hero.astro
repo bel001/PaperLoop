@@ -1,0 +1,111 @@
+---
+import { LINKS } from '../../config/site.ts';
+import { getDictionary, type Locale } from '../../i18n/index.ts';
+import HeroIllustration from '../illustrations/HeroIllustration.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<section class="hero paper-grain" aria-labelledby="hero-title">
+  <div class="container grid">
+    <div class="copy">
+      <p class="eyebrow">{t.hero.eyebrow}</p>
+      <h1 id="hero-title" class="title">{t.hero.title}</h1>
+      <p class="tagline">{t.hero.tagline}</p>
+      <p class="body">{t.hero.body}</p>
+      <div class="ctas">
+        <a class="btn btn--primary" href="#demo">
+          {t.hero.primaryCta}
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" /></svg>
+        </a>
+        <a class="btn btn--secondary" href={LINKS.repository} rel="noopener">
+          {t.hero.secondaryCta}
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12" /></svg>
+        </a>
+      </div>
+    </div>
+    <div class="art">
+      <HeroIllustration
+        title={t.hero.illustrationTitle}
+        description={t.hero.illustrationDescription}
+        labels={t.hero.illustrationLabels}
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    overflow: hidden;
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem);
+  }
+  .grid {
+    align-items: center;
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .title {
+    font-family: var(--pl-font-display);
+    font-size: clamp(3rem, 1.1rem + 8.4vw, 8rem);
+    font-weight: var(--pl-font-weight-bold);
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .tagline {
+    font-family: var(--pl-font-display);
+    font-size: clamp(1.35rem, 1.05rem + 1.2vw, 2rem);
+    font-weight: var(--pl-font-weight-bold);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: var(--pl-space-5) 0 0;
+    max-width: 30ch;
+    text-wrap: balance;
+  }
+  .body {
+    color: var(--pl-color-text-muted);
+    font-size: var(--pl-text-lg);
+    margin: var(--pl-space-4) 0 0;
+    max-width: 38rem;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pl-space-3);
+    margin-top: var(--pl-space-6);
+  }
+  .ctas svg {
+    fill: none;
+    height: 1rem;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+    width: 1rem;
+  }
+  .art {
+    margin-inline: auto;
+    max-width: 28rem;
+    width: 100%;
+  }
+  @media (min-width: 64rem) {
+    .grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .title {
+      margin-right: -12%;
+      position: relative;
+      z-index: 1;
+    }
+    .art {
+      margin-right: -4%;
+      max-width: none;
+    }
+  }
+</style>

@@ -1,0 +1,189 @@
+---
+import { getDictionary, isStatus, type Locale, type Status } from '../../i18n/index.ts';
+import StatusBadge from '../StatusBadge.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale).technology;
+const asStatus = (value: string): Status => (isStatus(value) ? value : 'planned');
+---
+
+<section id="technology" class="section tech" aria-labelledby="tech-title">
+  <div class="container">
+    <div class="head">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 id="tech-title" class="display-2">{t.title}</h2>
+      <p class="lede muted">{t.intro}</p>
+    </div>
+
+    <ul class="pillars">
+      {
+        t.pillars.map((p, i) => (
+          <li class="pillar">
+            <span class="idx" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <div>
+              <h3>{p.name}</h3>
+              <p>{p.body}</p>
+              <p class="meta">
+                <StatusBadge status={asStatus(p.status)} label={t.statusLabels[asStatus(p.status)]} />
+                <span class="phase">{p.phase}</span>
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="band band--yellow roadmap-band">
+    <div class="container">
+      <h3 class="roadmap-title">{t.roadmapTitle}</h3>
+      <ol class="roadmap">
+        {
+          t.roadmap.map((r) => (
+            <li class={`stage stage--${asStatus(r.status)}`}>
+              <span class="dot" aria-hidden="true" />
+              <span class="phase-num">{r.phase}</span>
+              <span class="stage-name">{r.name}</span>
+              <span class="visually-hidden">: {t.statusLabels[asStatus(r.status)]}</span>
+              <span class="stage-status" aria-hidden="true">
+                {t.statusLabels[asStatus(r.status)]}
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tech {
+    padding-bottom: 0;
+  }
+  .head {
+    max-width: 52rem;
+  }
+  .pillars {
+    border-top: var(--pl-border-width-strong) solid var(--pl-color-text);
+    display: grid;
+    list-style: none;
+    margin: clamp(3rem, 6vw, 4.5rem) 0 clamp(4rem, 8vw, 6rem);
+    padding: 0;
+  }
+  .pillar {
+    border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+    display: grid;
+    gap: var(--pl-space-4);
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    padding-block: var(--pl-space-5);
+  }
+  .idx {
+    color: var(--pl-color-primary-text);
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-sm);
+    padding-top: 0.35rem;
+  }
+  h3 {
+    font-size: var(--pl-text-xl);
+    margin: 0 0 var(--pl-space-2);
+  }
+  .pillar p {
+    color: var(--pl-color-text-muted);
+    margin: 0;
+  }
+  .pillar .meta {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pl-space-3);
+    margin-top: var(--pl-space-3);
+  }
+  .phase {
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-xs);
+  }
+  .roadmap-band {
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+  }
+  .roadmap-title {
+    font-size: var(--pl-text-2xl);
+    margin: 0 0 var(--pl-space-5);
+  }
+  .roadmap {
+    display: grid;
+    gap: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .stage {
+    align-items: center;
+    border-bottom: var(--pl-border-width) solid color-mix(in srgb, var(--pl-deep-ink) 25%, transparent);
+    display: grid;
+    gap: var(--pl-space-3);
+    grid-template-columns: 1rem 2rem minmax(0, 1fr) auto;
+    min-height: 3rem;
+    padding-block: var(--pl-space-2);
+  }
+  .dot {
+    border: 2px solid var(--pl-deep-ink);
+    border-radius: 50%;
+    height: 1rem;
+    width: 1rem;
+  }
+  .stage--done .dot {
+    background: var(--pl-deep-ink);
+  }
+  .stage--progress .dot {
+    background: linear-gradient(90deg, var(--pl-deep-ink) 50%, transparent 50%);
+  }
+  .stage--planned .dot {
+    border-style: dashed;
+  }
+  .phase-num {
+    font-family: var(--pl-font-mono);
+    font-weight: var(--pl-font-weight-semibold);
+  }
+  .stage-name {
+    font-weight: var(--pl-font-weight-medium);
+  }
+  .stage--progress .stage-name {
+    font-weight: var(--pl-font-weight-bold);
+  }
+  .stage-status {
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-xs);
+  }
+  @media (min-width: 56rem) {
+    .pillars {
+      column-gap: clamp(2rem, 5vw, 5rem);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .roadmap {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      row-gap: var(--pl-space-5);
+    }
+    .stage {
+      align-content: start;
+      border-bottom: 0;
+      border-top: 3px solid var(--pl-deep-ink);
+      grid-template-columns: 1rem minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      padding-top: var(--pl-space-3);
+    }
+    .stage-name {
+      grid-column: 1 / -1;
+    }
+    .stage-status {
+      grid-column: 1 / -1;
+    }
+    .stage--planned {
+      border-top-style: dashed;
+    }
+  }
+</style>

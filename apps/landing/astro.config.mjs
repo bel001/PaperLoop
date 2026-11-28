@@ -19,10 +19,21 @@ const brandPreview = {
   },
 };
 
+// Production origin, e.g. https://paperloop.example (no trailing slash).
+// Unset by default: canonical, hreflang, and Open Graph URLs fall back to
+// root-relative paths. See apps/landing/.env.example and docs/deployment.md.
+const site = process.env.PUBLIC_SITE_URL || undefined;
+
 // Telemetry is disabled through ASTRO_TELEMETRY_DISABLED=1, set by scripts/pnpm.mjs.
-// i18n routing (en at /, es at /es/) is added in Phase 02.
 export default defineConfig({
+  ...(site ? { site } : {}),
   output: 'static',
+  trailingSlash: 'ignore',
+  i18n: {
+    locales: ['en', 'es'],
+    defaultLocale: 'en',
+    routing: { prefixDefaultLocale: false },
+  },
   integrations: [brandPreview],
   vite: {
     plugins: [tailwindcss(), paperloopBrandIcons()],

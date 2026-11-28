@@ -1,0 +1,165 @@
+---
+import { getDictionary, type Locale } from '../../i18n/index.ts';
+import StepIcon from '../illustrations/StepIcon.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale).how;
+const steps = [0, 1, 2, 3] as const;
+---
+
+<section id="how-it-works" class="section how" aria-labelledby="how-title">
+  <div class="container">
+    <div class="head">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 id="how-title" class="display-2">{t.title}</h2>
+      <p class="lede muted">{t.intro}</p>
+    </div>
+
+    <ol class="steps">
+      {
+        steps.map((i) => (
+          <li class="step">
+            <div class="tile" data-step={i}>
+              <StepIcon step={i} />
+            </div>
+            <p class="num svg-mono" aria-hidden="true">
+              0{i + 1}
+            </p>
+            <h3>{t.steps[i].name}</h3>
+            <p class="text">{t.steps[i].body}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="status-note">
+      <span class="status status--planned">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+        {getDictionary(locale).technology.statusLabels.planned}
+      </span>
+      <span class="muted">{t.status}</span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .head {
+    max-width: 52rem;
+  }
+  .steps {
+    counter-reset: none;
+    display: grid;
+    gap: var(--pl-space-6);
+    list-style: none;
+    margin: clamp(3rem, 6vw, 4.5rem) 0 0;
+    padding: 0;
+    position: relative;
+  }
+  /* Animated connection between steps: a dashed track with a moving pulse. */
+  .steps::before {
+    animation: march 1.6s linear infinite;
+    background: repeating-linear-gradient(to bottom, var(--pl-color-text) 0 10px, transparent 10px 20px);
+    bottom: 2rem;
+    content: '';
+    left: 3.25rem;
+    position: absolute;
+    top: 2rem;
+    width: 3px;
+  }
+  @keyframes march {
+    to {
+      background-position: 0 20px;
+    }
+  }
+  .step {
+    display: grid;
+    gap: 0 var(--pl-space-5);
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    position: relative;
+  }
+  .tile {
+    aspect-ratio: 1;
+    background: var(--pl-color-bg);
+    border: var(--pl-border-width-strong) solid var(--pl-color-text);
+    border-radius: var(--pl-radius-lg);
+    grid-row: 1 / span 3;
+    padding: 0.9rem;
+    transition: transform var(--pl-duration-base) var(--pl-ease-emphasized);
+  }
+  .tile[data-step='0'] {
+    background: var(--pl-cloud-white);
+  }
+  .tile[data-step='1'] {
+    background: var(--pl-sun-yellow);
+  }
+  .tile[data-step='2'] {
+    background: var(--pl-cloud-white);
+  }
+  .tile[data-step='3'] {
+    background: var(--pl-tangerine);
+  }
+  .step:hover .tile {
+    transform: rotate(-3deg) translateY(-3px);
+  }
+  .num {
+    color: var(--pl-color-primary-text);
+    font-size: var(--pl-text-sm);
+    margin: 0.4rem 0 0;
+  }
+  h3 {
+    font-size: var(--pl-text-2xl);
+    margin: 0.2rem 0 var(--pl-space-2);
+  }
+  .text {
+    color: var(--pl-color-text-muted);
+    margin: 0;
+    max-width: 30rem;
+  }
+  .status-note {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pl-space-3);
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  }
+  @media (min-width: 60rem) {
+    .steps {
+      gap: var(--pl-space-5);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .steps::before {
+      background: repeating-linear-gradient(to right, var(--pl-color-text) 0 10px, transparent 10px 20px);
+      bottom: auto;
+      height: 3px;
+      left: 4rem;
+      right: 4rem;
+      top: 4.5rem;
+      width: auto;
+    }
+    @keyframes march {
+      to {
+        background-position: 20px 0;
+      }
+    }
+    .step {
+      display: block;
+    }
+    .tile {
+      width: 9rem;
+    }
+    .num {
+      margin-top: var(--pl-space-5);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .steps::before {
+      animation: none;
+    }
+    .tile {
+      transition: none;
+    }
+  }
+</style>

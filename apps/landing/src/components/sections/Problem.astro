@@ -1,0 +1,222 @@
+---
+import { getDictionary, type Locale } from '../../i18n/index.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale).problem;
+---
+
+<section class="section band problem" data-theme="dark" aria-labelledby="problem-title">
+  <div class="container">
+    <div class="head">
+      <div>
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h2 id="problem-title" class="display-2">
+          {t.title}
+          <span class="accent">{t.titleAccent}</span>
+        </h2>
+      </div>
+      <div class="body">
+        {t.body.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+
+    <div class="compare">
+      <article class="panel panel--scan" aria-labelledby="compare-scan">
+        <svg class="mini" viewBox="0 0 260 90" aria-hidden="true">
+          <rect class="file" x="8" y="14" width="96" height="62" rx="4" />
+          <rect class="file" x="156" y="14" width="96" height="62" rx="4" />
+          <path class="file-art" d="M20 64l20-22 16 14 12-10 24 18" />
+          <path class="file-art" d="M168 64l20-22 16 14 12-10 24 18" />
+          <path class="gap" d="M116 45h28" />
+          <text class="svg-mono file-name" x="56" y="10" text-anchor="middle">scan_0412.jpg</text>
+          <text class="svg-mono file-name" x="204" y="10" text-anchor="middle">scan_0413.jpg</text>
+        </svg>
+        <h3 id="compare-scan">{t.conventional.title}</h3>
+        <ul>
+          {
+            t.conventional.items.map((item) => (
+              <li>
+                <svg viewBox="0 0 16 16" aria-hidden="true" class="mark mark--no">
+                  <path d="M4 4l8 8M12 4l-8 8" />
+                </svg>
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+
+      <article class="panel panel--loop" data-theme="light" aria-labelledby="compare-loop">
+        <svg class="mini" viewBox="0 0 260 90" aria-hidden="true">
+          <path class="g-line" d="M20 45H240" />
+          <path class="g-branch g-branch--a" d="M60 45C80 45 84 18 108 18H152C176 18 180 45 200 45" />
+          <path class="g-branch g-branch--b" d="M60 45C80 45 84 72 108 72H152C176 72 180 45 200 45" />
+          <circle class="g-node" cx="60" cy="45" r="9" />
+          <rect class="g-paper g-paper--a" x="118" y="7" width="24" height="22" rx="2" />
+          <rect class="g-paper g-paper--b" x="118" y="61" width="24" height="22" rx="2" />
+          <circle class="g-node g-node--v2" cx="200" cy="45" r="11" />
+          <text class="svg-mono g-label" x="60" y="49" text-anchor="middle">V1</text>
+          <text class="svg-mono g-label g-label--v2" x="200" y="49" text-anchor="middle">V2</text>
+        </svg>
+        <h3 id="compare-loop">{t.paperloop.title}</h3>
+        <ul>
+          {
+            t.paperloop.items.map((item) => (
+              <li>
+                <svg viewBox="0 0 16 16" aria-hidden="true" class="mark mark--yes">
+                  <path d="M3 8.5l3.2 3.2L13 5" />
+                </svg>
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .problem {
+    --eyebrow-mark: var(--pl-sun-yellow);
+  }
+  .head {
+    display: grid;
+    gap: var(--pl-space-6);
+  }
+  .accent {
+    color: var(--pl-sun-yellow);
+    display: block;
+  }
+  .body p {
+    color: var(--pl-color-text-muted);
+    font-size: var(--pl-text-lg);
+    margin: 0 0 var(--pl-space-4);
+    max-width: 36rem;
+  }
+  .compare {
+    display: grid;
+    gap: var(--pl-space-4);
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  .panel {
+    border-radius: var(--pl-radius-lg);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .panel--scan {
+    background: var(--pl-color-surface);
+    border: var(--pl-border-width) solid var(--pl-color-border);
+  }
+  .panel--loop {
+    background: var(--pl-color-bg);
+    box-shadow: 8px 8px 0 var(--pl-electric-blue);
+    color: var(--pl-color-text);
+  }
+  h3 {
+    font-size: var(--pl-text-2xl);
+    margin: var(--pl-space-5) 0 var(--pl-space-4);
+  }
+  ul {
+    display: grid;
+    gap: var(--pl-space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    align-items: flex-start;
+    display: flex;
+    gap: var(--pl-space-3);
+  }
+  .mark {
+    fill: none;
+    flex: none;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+    width: 1.25rem;
+  }
+  .mark--no {
+    stroke: var(--pl-color-text-muted);
+  }
+  .mark--yes {
+    stroke: var(--pl-color-primary-text);
+  }
+  .panel--scan li {
+    color: var(--pl-color-text-muted);
+  }
+  .mini {
+    display: block;
+    height: auto;
+    max-width: 18rem;
+    width: 100%;
+  }
+  .file {
+    fill: var(--pl-color-surface-sunken);
+    stroke: var(--pl-color-border-strong);
+    stroke-width: 1.5;
+  }
+  .file-art {
+    fill: none;
+    stroke: var(--pl-color-border-strong);
+    stroke-width: 2;
+  }
+  .gap {
+    stroke: var(--pl-color-border-strong);
+    stroke-dasharray: 3 5;
+    stroke-width: 2;
+  }
+  .file-name {
+    fill: var(--pl-color-text-muted);
+    font-size: 10px;
+  }
+  .g-line,
+  .g-branch {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 4;
+  }
+  .g-line {
+    stroke: var(--pl-color-text);
+  }
+  .g-branch--a {
+    stroke: var(--pl-tangerine-700);
+  }
+  .g-branch--b {
+    stroke: var(--pl-yellow-800);
+  }
+  .g-node {
+    fill: var(--pl-color-text);
+  }
+  .g-node--v2 {
+    fill: var(--pl-electric-blue);
+  }
+  .g-paper {
+    stroke: var(--pl-deep-ink);
+    stroke-width: 2;
+  }
+  .g-paper--a {
+    fill: var(--pl-tangerine);
+  }
+  .g-paper--b {
+    fill: var(--pl-sun-yellow);
+  }
+  .g-label {
+    fill: var(--pl-cloud-white);
+    font-size: 9px;
+  }
+  @media (min-width: 56rem) {
+    .head {
+      align-items: end;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .compare {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+// Status label: icon + text, never color alone.
+import type { Status } from '../i18n/index.ts';
+
+interface Props {
+  status: Status;
+  label: string;
+}
+const { status, label } = Astro.props;
+---
+
+<span class={`status status--${status}`}>
+  {
+    status === 'done' && (
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="7" fill="currentColor" />
+        <path d="M4.8 8.2l2.1 2.1 4.3-4.5" fill="none" stroke="var(--pl-color-bg)" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+    )
+  }
+  {
+    status === 'progress' && (
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor" />
+      </svg>
+    )
+  }
+  {
+    status === 'planned' && (
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5" />
+      </svg>
+    )
+  }
+  {label}
+</span>

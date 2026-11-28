@@ -1,0 +1,215 @@
+/*
+ * Marketing-site primitives. Colors, type, and spacing come from
+ * @paperloop/brand tokens (--pl-*); no hex values here.
+ */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+
+.container {
+  margin-inline: auto;
+  max-width: 78rem;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+.section {
+  padding-block: clamp(4.5rem, 10vw, 8.5rem);
+  position: relative;
+}
+
+/* Forced-theme bands keep their palette in both site themes. */
+.band {
+  background: var(--pl-color-bg);
+  color: var(--pl-color-text);
+}
+
+.band--blue {
+  --band-text: var(--pl-cloud-white);
+  background: var(--pl-electric-blue);
+  color: var(--band-text);
+}
+
+.band--yellow {
+  background: var(--pl-sun-yellow);
+  color: var(--pl-deep-ink);
+}
+
+/* Subtle paper grain: a faint dot grid drawn with CSS only. */
+.paper-grain {
+  background-image: radial-gradient(color-mix(in srgb, var(--pl-color-text) 9%, transparent) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+.eyebrow {
+  align-items: center;
+  display: inline-flex;
+  font-family: var(--pl-font-mono);
+  font-size: var(--pl-text-sm);
+  font-weight: var(--pl-font-weight-medium);
+  gap: 0.6rem;
+  letter-spacing: 0.02em;
+  margin: 0 0 var(--pl-space-4);
+}
+
+.eyebrow::before {
+  background: var(--eyebrow-mark, var(--pl-tangerine));
+  content: '';
+  display: inline-block;
+  height: 0.7rem;
+  width: 0.7rem;
+}
+
+.display-2 {
+  font-family: var(--pl-font-display);
+  font-size: clamp(2.25rem, 1.15rem + 4.6vw, 4.75rem);
+  font-weight: var(--pl-font-weight-bold);
+  hyphens: manual;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.lede {
+  font-size: var(--pl-text-lg);
+  line-height: var(--pl-leading-normal);
+  margin: var(--pl-space-5) 0 0;
+  max-width: 40rem;
+}
+
+.muted {
+  color: var(--pl-color-text-muted);
+}
+
+/* Buttons: solid ink offset shadow, like a paper cutout lifting off the page. */
+.btn {
+  align-items: center;
+  border: var(--pl-border-width-strong) solid transparent;
+  border-radius: var(--pl-radius-md);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: var(--pl-font-weight-semibold);
+  gap: 0.55rem;
+  justify-content: center;
+  line-height: 1.2;
+  min-height: 3rem;
+  padding: 0.65rem 1.2rem;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    transform var(--pl-duration-fast) var(--pl-ease-standard),
+    box-shadow var(--pl-duration-fast) var(--pl-ease-standard),
+    background-color var(--pl-duration-fast) var(--pl-ease-standard);
+}
+
+.btn:hover {
+  box-shadow: 4px 4px 0 var(--btn-shadow, var(--pl-color-text));
+  transform: translate(-2px, -2px);
+}
+
+.btn:active {
+  box-shadow: none;
+  transform: none;
+}
+
+.btn[disabled],
+.btn[aria-disabled='true'] {
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.btn--primary {
+  background: var(--pl-color-primary);
+  color: var(--pl-color-on-primary);
+}
+
+.btn--primary:hover {
+  background: var(--pl-color-primary-hover);
+}
+
+.btn--secondary {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+.btn--ink {
+  --btn-shadow: var(--pl-sun-yellow);
+  background: var(--pl-deep-ink);
+  color: var(--pl-cloud-white);
+}
+
+.btn--paper {
+  --btn-shadow: var(--pl-deep-ink);
+  background: var(--pl-cloud-white);
+  color: var(--pl-deep-ink);
+}
+
+/* Status labels always pair an icon with text (never color alone). */
+.status {
+  align-items: center;
+  border: var(--pl-border-width) solid currentColor;
+  border-radius: var(--pl-radius-pill);
+  display: inline-flex;
+  font-family: var(--pl-font-mono);
+  font-size: var(--pl-text-xs);
+  font-weight: var(--pl-font-weight-medium);
+  gap: 0.4rem;
+  line-height: 1;
+  padding: 0.35rem 0.6rem;
+  white-space: nowrap;
+}
+
+.status svg {
+  flex: none;
+  height: 0.8rem;
+  width: 0.8rem;
+}
+
+.status--done {
+  color: var(--pl-color-success);
+}
+
+.status--progress {
+  color: var(--pl-color-primary-text);
+}
+
+.status--planned {
+  color: var(--pl-color-text-muted);
+}
+
+.visually-hidden {
+  block-size: 1px;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+}
+
+/* Inline SVG text uses the brand mono face. */
+.svg-mono {
+  font-family: var(--pl-font-mono);
+  font-weight: var(--pl-font-weight-medium);
+}
+
+.svg-display {
+  font-family: var(--pl-font-display);
+  font-weight: var(--pl-font-weight-bold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

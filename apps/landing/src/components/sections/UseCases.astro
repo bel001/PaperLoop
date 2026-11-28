@@ -1,0 +1,123 @@
+---
+import { getDictionary, type Locale } from '../../i18n/index.ts';
+import UseCaseArt from '../illustrations/UseCaseArt.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale).useCases;
+const scenes = [0, 1, 2] as const;
+---
+
+<section id="use-cases" class="section usecases paper-grain" aria-labelledby="usecases-title">
+  <div class="container">
+    <div class="head">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 id="usecases-title" class="display-2">{t.title}</h2>
+      <p class="lede muted">{t.intro}</p>
+    </div>
+
+    <ol class="list">
+      {
+        scenes.map((i) => (
+          <li class="case">
+            <div class="art">
+              <UseCaseArt scene={i} />
+            </div>
+            <div class="text">
+              <p class="label">
+                <span class="num">0{i + 1}</span> {t.scenarioLabel}
+              </p>
+              <h3>{t.items[i].name}</h3>
+              <p>{t.items[i].body}</p>
+              <ul class="tags">
+                {t.items[i].tags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .head {
+    max-width: 52rem;
+  }
+  .list {
+    display: grid;
+    gap: clamp(3rem, 7vw, 6rem);
+    list-style: none;
+    margin: clamp(3rem, 6vw, 5rem) 0 0;
+    padding: 0;
+  }
+  .case {
+    align-items: center;
+    display: grid;
+    gap: var(--pl-space-5) clamp(2rem, 5vw, 5rem);
+  }
+  .art {
+    max-width: 30rem;
+    transform: rotate(-1.5deg);
+  }
+  .case:nth-child(even) .art {
+    transform: rotate(1.5deg);
+  }
+  .label {
+    align-items: center;
+    color: var(--pl-color-text-muted);
+    display: flex;
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-sm);
+    gap: var(--pl-space-2);
+    margin: 0;
+  }
+  .num {
+    color: var(--pl-color-text);
+    font-weight: var(--pl-font-weight-semibold);
+  }
+  h3 {
+    font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
+    letter-spacing: -0.03em;
+    margin: var(--pl-space-2) 0 var(--pl-space-3);
+  }
+  .text > p:not(.label) {
+    color: var(--pl-color-text-muted);
+    font-size: var(--pl-text-lg);
+    margin: 0;
+    max-width: 36rem;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pl-space-2);
+    list-style: none;
+    margin: var(--pl-space-4) 0 0;
+    padding: 0;
+  }
+  .tags li {
+    border: var(--pl-border-width) solid var(--pl-color-border-strong);
+    border-radius: var(--pl-radius-sm);
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-xs);
+    padding: 0.3rem 0.55rem;
+  }
+  @media (min-width: 56rem) {
+    .case {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+    .case:nth-child(even) .art {
+      order: 2;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .art,
+    .case:nth-child(even) .art {
+      transform: none;
+    }
+  }
+</style>

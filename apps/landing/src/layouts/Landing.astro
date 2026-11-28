@@ -1,0 +1,84 @@
+---
+// Single layout for both locales. Pages only pass the locale.
+import BrandHead from '../components/BrandHead.astro';
+import Seo from '../components/Seo.astro';
+import SiteNav from '../components/SiteNav.astro';
+import Demo from '../components/sections/Demo.astro';
+import Faq from '../components/sections/Faq.astro';
+import Hero from '../components/sections/Hero.astro';
+import HowItWorks from '../components/sections/HowItWorks.astro';
+import OpenSource from '../components/sections/OpenSource.astro';
+import Problem from '../components/sections/Problem.astro';
+import SiteFooter from '../components/sections/SiteFooter.astro';
+import Technology from '../components/sections/Technology.astro';
+import UseCases from '../components/sections/UseCases.astro';
+import { getDictionary, type Locale } from '../i18n/index.ts';
+import '../styles/landing.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Theme bootstrap: runs before paint to avoid a flash of the wrong theme. -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.setAttribute('data-js', '');
+        try {
+          var theme = localStorage.getItem('paperloop.theme');
+          if (theme === 'light' || theme === 'dark') root.setAttribute('data-theme', theme);
+        } catch (error) {
+          /* Storage unavailable: follow the OS theme. */
+        }
+      })();
+    </script>
+    <Seo locale={locale} />
+    <BrandHead />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.a11y.skipToContent}</a>
+    <SiteNav locale={locale} />
+    <main id="main" tabindex="-1">
+      <Hero locale={locale} />
+      <Problem locale={locale} />
+      <HowItWorks locale={locale} />
+      <Demo locale={locale} />
+      <UseCases locale={locale} />
+      <Technology locale={locale} />
+      <OpenSource locale={locale} />
+      <Faq locale={locale} />
+    </main>
+    <SiteFooter locale={locale} />
+  </body>
+</html>
+
+<style is:global>
+  .skip-link {
+    background: var(--pl-color-primary);
+    border-radius: var(--pl-radius-md);
+    color: var(--pl-color-on-primary);
+    font-weight: var(--pl-font-weight-semibold);
+    left: 1rem;
+    padding: 0.75rem 1rem;
+    position: absolute;
+    top: 1rem;
+    transform: translateY(-200%);
+    z-index: 100;
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+  main:focus {
+    outline: none;
+  }
+</style>

@@ -1,0 +1,862 @@
+---
+import { INITIAL_STATE, MAX_REQUEST, MIN_REQUEST } from '../../demo/simulation.ts';
+import { format, getDictionary, type Locale } from '../../i18n/index.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale).demo;
+const boxes = (n: number) => format(n === 1 ? t.boxesOne : t.boxesOther, { n });
+const branches = [
+  { key: 'a', doc: 'DOC-A', worker: t.workerA, value: INITIAL_STATE.requests.a },
+  { key: 'b', doc: 'DOC-B', worker: t.workerB, value: INITIAL_STATE.requests.b },
+] as const;
+const rangeHint = format(t.requestRange, { min: MIN_REQUEST, max: MAX_REQUEST });
+---
+
+<section id="demo" class="section band band--blue demo" aria-labelledby="demo-title">
+  <div class="container">
+    <div class="head">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 id="demo-title" class="display-2">{t.title}</h2>
+      <p class="lede">{t.intro}</p>
+    </div>
+
+    <div class="panel" data-theme="light" data-demo data-locale={locale} data-strings={JSON.stringify(t)}>
+      <div class="panel-head">
+        <span class="badge">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h3l2-5 2 10 2-5h3" /></svg>
+          {t.badge}
+        </span>
+        <p class="disclaimer">{t.disclaimer}</p>
+      </div>
+
+      <!-- Static walkthrough: shown without JavaScript. -->
+      <div class="static" data-demo-static>
+        <h3>{t.staticTitle}</h3>
+        <ol>{t.staticSteps.map((step) => <li>{step}</li>)}</ol>
+        <p class="note">{t.staticNote}</p>
+      </div>
+
+      <div class="ui" data-demo-ui hidden>
+        <div class="col col--input">
+          <div class="workspace">
+            <p class="ws-label">{t.workspaceLabel}</p>
+            <p class="ws-stock">
+              <span class="rev">V1</span>
+              <span class="ws-value">{boxes(INITIAL_STATE.stock)}</span>
+              <span class="ws-caption">{t.stockLabel}</span>
+            </p>
+          </div>
+
+          <div class="docs">
+            {
+              branches.map((b) => (
+                <fieldset class={`doc doc--${b.key}`}>
+                  <legend class="doc-id">{format(t.documentFrom, { doc: b.doc })}</legend>
+                  <p class="worker">{b.worker}</p>
+                  <label class="field-label" for={`demo-request-${b.key}`}>
+                    {t.requestLabel}
+                  </label>
+                  <div class="stepper">
+                    <button type="button" class="step-btn" data-step={b.key} data-delta="-1" aria-label={`${t.decrease}: ${b.worker}`}>
+                      −
+                    </button>
+                    <input
+                      id={`demo-request-${b.key}`}
+                      class="qty"
+                      type="number"
+                      inputmode="numeric"
+                      min={MIN_REQUEST}
+                      max={MAX_REQUEST}
+                      step="1"
+                      value={b.value}
+                      data-request={b.key}
+                      aria-describedby="demo-range"
+                    />
+                    <button type="button" class="step-btn" data-step={b.key} data-delta="1" aria-label={`${t.increase}: ${b.worker}`}>
+                      +
+                    </button>
+                  </div>
+                </fieldset>
+              ))
+            }
+          </div>
+          <p id="demo-range" class="range">{rangeHint}</p>
+
+          <div class="actions">
+            <button type="button" class="btn btn--primary" data-action="scan">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3M2 8h12" /></svg>
+              {t.scan}
+            </button>
+            <button type="button" class="btn btn--secondary" data-action="reset" hidden>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v4h4M3.5 7A5 5 0 1 1 4 11" /></svg>
+              {t.reset}
+            </button>
+          </div>
+        </div>
+
+        <div class="col col--output">
+          <figure class="graph" data-graph data-phase="editing">
+            <figcaption>{t.graphTitle}</figcaption>
+            <svg viewBox="0 0 360 190" role="img" aria-labelledby="graph-title graph-desc">
+              <title id="graph-title">{t.graphTitle}</title>
+              <desc id="graph-desc" data-out="graphDesc">{t.graphDescriptions.editing}</desc>
+              <path class="g-main" d="M40 95H320" />
+              <path class="g-out g-out--a" d="M40 95C80 95 90 38 130 38H180" />
+              <path class="g-out g-out--b" d="M40 95C80 95 90 152 130 152H180" />
+              <path class="g-in g-in--a" d="M210 38C250 38 270 95 304 95" />
+              <path class="g-in g-in--b" d="M210 152C250 152 270 95 304 95" />
+              <g class="g-v1">
+                <circle cx="40" cy="95" r="20" />
+                <text class="svg-display" x="40" y="101" text-anchor="middle">{t.graphLabels.v1}</text>
+              </g>
+              <g class="g-paper g-paper--a">
+                <path d="M166 20h28l10 10v28h-38Z" />
+                <text class="svg-mono" x="185" y="76" text-anchor="middle">{t.graphLabels.branchA}</text>
+                <text class="svg-mono g-qty" x="185" y="47" text-anchor="middle" data-out="graphA">{INITIAL_STATE.requests.a}</text>
+              </g>
+              <g class="g-paper g-paper--b">
+                <path d="M166 134h28l10 10v28h-38Z" />
+                <text class="svg-mono" x="185" y="128" text-anchor="middle">{t.graphLabels.branchB}</text>
+                <text class="svg-mono g-qty" x="185" y="161" text-anchor="middle" data-out="graphB">{INITIAL_STATE.requests.b}</text>
+              </g>
+              <g class="g-conflict">
+                <path d="M258 70l14 24h-28Z" />
+                <text class="svg-display" x="258" y="91" text-anchor="middle">!</text>
+              </g>
+              <g class="g-v2">
+                <circle cx="322" cy="95" r="22" />
+                <text class="svg-display" x="322" y="101" text-anchor="middle">{t.graphLabels.v2}</text>
+              </g>
+            </svg>
+          </figure>
+
+          <div class="result" data-result>
+            <p class="hint" data-view="editing">{t.editingHint}</p>
+
+            <div data-view="scanned" hidden>
+              <dl class="stats">
+                <div><dt>{t.total}</dt><dd data-out="total"></dd></div>
+                <div><dt>{t.available}</dt><dd data-out="stock"></dd></div>
+                <div data-view="shortage"><dt>{t.shortage}</dt><dd data-out="shortage"></dd></div>
+              </dl>
+            </div>
+
+            <div class="callout callout--conflict" data-view="conflict" hidden>
+              <h3 tabindex="-1" data-focus="conflict">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20Z" /><path d="M12 10v4M12 17h.01" /></svg>
+                {t.conflictTitle}
+              </h3>
+              <p data-out="conflictBody"></p>
+              <p class="blocked">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+                {t.blocked}
+              </p>
+              <fieldset class="alloc">
+                <legend>{t.allocationLegend}</legend>
+                <p class="alloc-hint" id="alloc-hint" data-out="allocationHint"></p>
+                <div class="alloc-fields">
+                  {
+                    branches.map((b) => (
+                      <div>
+                        <label for={`demo-alloc-${b.key}`}>{format(t.allocationFor, { worker: b.worker })}</label>
+                        <input
+                          id={`demo-alloc-${b.key}`}
+                          class="qty"
+                          type="number"
+                          inputmode="numeric"
+                          min="0"
+                          step="1"
+                          data-alloc={b.key}
+                          aria-describedby="alloc-hint alloc-errors"
+                        />
+                      </div>
+                    ))
+                  }
+                </div>
+                <p class="allocated" data-out="allocated"></p>
+                <ul class="errors" id="alloc-errors" data-out="errors" aria-live="polite"></ul>
+                <button type="button" class="btn btn--primary" data-action="resolve">{t.resolve}</button>
+              </fieldset>
+            </div>
+
+            <div class="callout callout--ok" data-view="compatible" hidden>
+              <h3 tabindex="-1" data-focus="compatible">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.8 2.8L16 10" /></svg>
+                {t.compatibleTitle}
+              </h3>
+              <p data-out="compatibleBody"></p>
+              <button type="button" class="btn btn--primary" data-action="merge">{t.merge}</button>
+            </div>
+
+            <div class="callout callout--merged" data-view="merged" hidden>
+              <h3 tabindex="-1" data-focus="merged">
+                <span class="rev rev--v2">V2</span>
+                {t.mergedTitle}
+              </h3>
+              <p data-out="mergedBody"></p>
+              <dl class="stats stats--merged">
+                <div><dt>{t.appliedA}</dt><dd data-out="appliedA"></dd></div>
+                <div><dt>{t.appliedB}</dt><dd data-out="appliedB"></dd></div>
+                <div><dt>{t.remaining}</dt><dd data-out="remaining"></dd></div>
+                <div><dt>{t.provenance}</dt><dd class="mono">{t.provenanceValue}</dd></div>
+              </dl>
+            </div>
+          </div>
+          <p class="visually-hidden" aria-live="polite" data-out="announce"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    INITIAL_STATE,
+    evaluate,
+    merge,
+    reset,
+    resolve,
+    scan,
+    setAllocation,
+    setRequest,
+    validateAllocation,
+    MAX_REQUEST,
+    MIN_REQUEST,
+    type Branch,
+    type DemoState,
+  } from '../../demo/simulation';
+  import { format, type Dictionary } from '../../i18n/index';
+
+  type Strings = Dictionary['demo'];
+
+  const root = document.querySelector<HTMLElement>('[data-demo]');
+  if (root) {
+    const t = JSON.parse(root.dataset['strings'] ?? '{}') as Strings;
+    const locale = root.dataset['locale'] ?? 'en';
+    const nf = new Intl.NumberFormat(locale);
+    const plural = new Intl.PluralRules(locale);
+    const boxes = (n: number) => format(plural.select(n) === 'one' ? t.boxesOne : t.boxesOther, { n: nf.format(n) });
+
+    const q = <T extends Element>(selector: string) => root.querySelector<T>(selector);
+    const qa = <T extends Element>(selector: string) => [...root.querySelectorAll<T>(selector)];
+    const out = (name: string) => q<HTMLElement>(`[data-out="${name}"]`);
+    const setText = (name: string, text: string) => {
+      const el = out(name);
+      if (el) el.textContent = text;
+    };
+    const show = (name: string, visible: boolean) => qa<HTMLElement>(`[data-view="${name}"]`).forEach((el) => (el.hidden = !visible));
+
+    let state: DemoState = INITIAL_STATE;
+    const requestInputs = qa<HTMLInputElement>('[data-request]');
+    const allocInputs = qa<HTMLInputElement>('[data-alloc]');
+    const graph = q<HTMLElement>('[data-graph]');
+
+    const view = (s: DemoState): 'editing' | 'conflict' | 'compatible' | 'merged' => {
+      if (s.phase === 'editing') return 'editing';
+      if (s.phase === 'merged') return 'merged';
+      return evaluate(s.stock, s.requests).conflict ? 'conflict' : 'compatible';
+    };
+
+    function render() {
+      const v = view(state);
+      const { total, shortage } = evaluate(state.stock, state.requests);
+      const locked = state.phase !== 'editing';
+
+      for (const input of requestInputs) {
+        const key = input.dataset['request'] as Branch;
+        input.value = String(state.requests[key]);
+        input.disabled = locked;
+      }
+      qa<HTMLButtonElement>('[data-step]').forEach((btn) => {
+        const key = btn.dataset['step'] as Branch;
+        const delta = Number(btn.dataset['delta']);
+        const next = state.requests[key] + delta;
+        btn.disabled = locked || next < MIN_REQUEST || next > MAX_REQUEST;
+      });
+      q<HTMLButtonElement>('[data-action="scan"]')!.hidden = locked;
+      q<HTMLButtonElement>('[data-action="reset"]')!.hidden = !locked;
+
+      show('editing', v === 'editing');
+      show('scanned', v === 'conflict' || v === 'compatible');
+      show('shortage', shortage > 0);
+      show('conflict', v === 'conflict');
+      show('compatible', v === 'compatible');
+      show('merged', v === 'merged');
+
+      setText('total', boxes(total));
+      setText('stock', boxes(state.stock));
+      setText('shortage', boxes(shortage));
+      setText('conflictBody', format(t.conflictBody, { total: nf.format(total), stock: nf.format(state.stock) }));
+      setText('compatibleBody', format(t.compatibleBody, { total: nf.format(total), stock: nf.format(state.stock) }));
+      setText('allocationHint', format(t.allocationHint, { stock: nf.format(state.stock) }));
+
+      if (v === 'conflict') {
+        const errors = validateAllocation(state.stock, state.requests, state.allocation);
+        for (const input of allocInputs) {
+          const key = input.dataset['alloc'] as Branch;
+          input.max = String(state.requests[key]);
+          if (document.activeElement !== input) input.value = String(state.allocation[key]);
+        }
+        const allocated = state.allocation.a + state.allocation.b;
+        setText('allocated', format(t.allocated, { allocated: nf.format(allocated), stock: nf.format(state.stock) }));
+        const list = out('errors');
+        if (list) {
+          list.replaceChildren(
+            ...errors.map((code) => {
+              const li = document.createElement('li');
+              li.textContent = format(t.errors[code], {
+                max: nf.format(code === 'exceedsRequestB' ? state.requests.b : state.requests.a),
+                allocated: nf.format(allocated),
+                stock: nf.format(state.stock),
+              });
+              return li;
+            }),
+          );
+        }
+        allocInputs.forEach((input) => {
+          const key = input.dataset['alloc'] as Branch;
+          const bad = errors.some(
+            (e) => e === 'exceedsStock' || e === 'notWholeNumber' || e === 'negative' || e === (key === 'a' ? 'exceedsRequestA' : 'exceedsRequestB'),
+          );
+          input.setAttribute('aria-invalid', String(bad));
+        });
+        q<HTMLButtonElement>('[data-action="resolve"]')!.disabled = errors.length > 0;
+      }
+
+      if (state.revision) {
+        setText('mergedBody', state.revision.resolution === 'manual' ? t.mergedManual : t.mergedAutomatic);
+        setText('appliedA', boxes(state.revision.applied.a));
+        setText('appliedB', boxes(state.revision.applied.b));
+        setText('remaining', boxes(state.revision.remaining));
+      }
+
+      if (graph) graph.dataset['phase'] = v;
+      setText('graphDesc', t.graphDescriptions[v]);
+      setText('graphA', nf.format(state.revision ? state.revision.applied.a : state.requests.a));
+      setText('graphB', nf.format(state.revision ? state.revision.applied.b : state.requests.b));
+    }
+
+    const announce = (text: string) => setText('announce', text);
+    const focusView = (name: string) => q<HTMLElement>(`[data-focus="${name}"]`)?.focus();
+
+    for (const input of requestInputs) {
+      input.addEventListener('change', () => {
+        state = setRequest(state, input.dataset['request'] as Branch, Number.parseInt(input.value, 10));
+        render();
+      });
+    }
+    qa<HTMLButtonElement>('[data-step]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const key = btn.dataset['step'] as Branch;
+        state = setRequest(state, key, state.requests[key] + Number(btn.dataset['delta']));
+        render();
+      }),
+    );
+    for (const input of allocInputs) {
+      input.addEventListener('input', () => {
+        const value = input.value.trim() === '' ? Number.NaN : Number(input.value);
+        state = setAllocation(state, input.dataset['alloc'] as Branch, value);
+        render();
+      });
+    }
+
+    q('[data-action="scan"]')?.addEventListener('click', () => {
+      state = scan(state);
+      render();
+      const { conflict, shortage } = evaluate(state.stock, state.requests);
+      announce(conflict ? format(t.announcements.scannedConflict, { shortage: boxes(shortage) }) : t.announcements.scannedCompatible);
+      focusView(conflict ? 'conflict' : 'compatible');
+    });
+    const finish = (next: DemoState) => {
+      if (next === state) return;
+      state = next;
+      render();
+      announce(format(t.announcements.merged, { remaining: boxes(state.revision?.remaining ?? 0) }));
+      focusView('merged');
+    };
+    q('[data-action="merge"]')?.addEventListener('click', () => finish(merge(state)));
+    q('[data-action="resolve"]')?.addEventListener('click', () => finish(resolve(state)));
+    q('[data-action="reset"]')?.addEventListener('click', () => {
+      state = reset();
+      render();
+      announce(t.announcements.reset);
+      requestInputs[0]?.focus();
+    });
+
+    // Progressive enhancement: swap the static walkthrough for the simulation.
+    q<HTMLElement>('[data-demo-static]')!.hidden = true;
+    q<HTMLElement>('[data-demo-ui]')!.hidden = false;
+    render();
+  }
+</script>
+
+<style>
+  .demo {
+    --eyebrow-mark: var(--pl-sun-yellow);
+  }
+  .head {
+    max-width: 52rem;
+  }
+  .head .lede {
+    color: var(--pl-cloud-white);
+  }
+  .panel {
+    background: var(--pl-color-bg);
+    border-radius: var(--pl-radius-lg);
+    box-shadow: 10px 10px 0 var(--pl-deep-ink);
+    color: var(--pl-color-text);
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .panel-head {
+    align-items: center;
+    border-bottom: var(--pl-border-width) solid var(--pl-color-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pl-space-3) var(--pl-space-5);
+    padding-bottom: var(--pl-space-4);
+  }
+  .badge {
+    align-items: center;
+    background: var(--pl-color-highlight);
+    border-radius: var(--pl-radius-sm);
+    color: var(--pl-color-on-highlight);
+    display: inline-flex;
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-sm);
+    font-weight: var(--pl-font-weight-semibold);
+    gap: 0.45rem;
+    padding: 0.4rem 0.7rem;
+  }
+  .badge svg,
+  .actions svg {
+    fill: none;
+    height: 1rem;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+    width: 1rem;
+  }
+  .disclaimer {
+    color: var(--pl-color-text-muted);
+    flex: 1 1 20rem;
+    font-size: var(--pl-text-sm);
+    margin: 0;
+  }
+  .static h3 {
+    font-size: var(--pl-text-xl);
+  }
+  .static ol {
+    display: grid;
+    gap: var(--pl-space-2);
+    padding-left: 1.25rem;
+  }
+  .note {
+    color: var(--pl-color-text-muted);
+    font-size: var(--pl-text-sm);
+  }
+  .ui {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    margin-top: var(--pl-space-5);
+  }
+  .ui[hidden] {
+    display: none;
+  }
+  .workspace {
+    background: var(--pl-electric-blue);
+    border-radius: var(--pl-radius-md);
+    color: var(--pl-cloud-white);
+    padding: var(--pl-space-4) var(--pl-space-5);
+  }
+  .ws-label {
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-sm);
+    margin: 0 0 var(--pl-space-2);
+  }
+  .ws-stock {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pl-space-2) var(--pl-space-3);
+    margin: 0;
+  }
+  .ws-value {
+    font-family: var(--pl-font-display);
+    font-size: var(--pl-text-3xl);
+    font-weight: var(--pl-font-weight-bold);
+    letter-spacing: -0.02em;
+  }
+  .ws-caption {
+    font-size: var(--pl-text-sm);
+  }
+  .rev {
+    background: var(--pl-cloud-white);
+    border-radius: var(--pl-radius-sm);
+    color: var(--pl-deep-ink);
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-sm);
+    font-weight: var(--pl-font-weight-semibold);
+    padding: 0.15rem 0.45rem;
+  }
+  .rev--v2 {
+    background: var(--pl-electric-blue);
+    color: var(--pl-cloud-white);
+  }
+  .docs {
+    display: grid;
+    gap: var(--pl-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    margin-top: var(--pl-space-4);
+  }
+  .doc {
+    background: var(--pl-white);
+    border: var(--pl-border-width-strong) solid var(--pl-deep-ink);
+    border-radius: 2px;
+    clip-path: polygon(0 0, calc(100% - 1.5rem) 0, 100% 1.5rem, 100% 100%, 0 100%);
+    color: var(--pl-deep-ink);
+    margin: 0;
+    min-width: 0;
+    padding: var(--pl-space-4);
+    position: relative;
+  }
+  .doc::after {
+    content: '';
+    height: 1.5rem;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 1.5rem;
+  }
+  .doc--a::after {
+    background: linear-gradient(225deg, transparent 50%, var(--pl-tangerine) 50%);
+  }
+  .doc--b::after {
+    background: linear-gradient(225deg, transparent 50%, var(--pl-sun-yellow) 50%);
+  }
+  /* Float the legend so it sits inside the paper instead of on its border. */
+  .doc-id {
+    float: left;
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-xs);
+    font-weight: var(--pl-font-weight-semibold);
+    padding: 0 1.5rem 0 0;
+    width: 100%;
+  }
+  .doc-id + * {
+    clear: both;
+  }
+  .worker {
+    font-family: var(--pl-font-display);
+    font-size: var(--pl-text-xl);
+    font-weight: var(--pl-font-weight-bold);
+    margin: var(--pl-space-2) 0 var(--pl-space-3);
+  }
+  .field-label,
+  .alloc label {
+    display: block;
+    font-size: var(--pl-text-sm);
+    font-weight: var(--pl-font-weight-medium);
+    margin-bottom: var(--pl-space-2);
+  }
+  .stepper {
+    display: grid;
+    gap: var(--pl-space-2);
+    grid-template-columns: var(--pl-touch-target) minmax(0, 1fr) var(--pl-touch-target);
+  }
+  .step-btn {
+    background: var(--pl-color-surface-sunken);
+    border: var(--pl-border-width) solid var(--pl-color-border-strong);
+    border-radius: var(--pl-radius-md);
+    color: var(--pl-color-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--pl-text-xl);
+    min-height: var(--pl-touch-target);
+  }
+  .step-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .qty {
+    background: var(--pl-color-bg);
+    border: var(--pl-border-width-strong) solid var(--pl-color-border-strong);
+    border-radius: var(--pl-radius-md);
+    color: var(--pl-color-text);
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-xl);
+    font-weight: var(--pl-font-weight-semibold);
+    min-height: var(--pl-touch-target);
+    min-width: 0;
+    text-align: center;
+    width: 100%;
+  }
+  .qty:disabled {
+    background: transparent;
+    border-style: dashed;
+    color: var(--pl-color-text);
+  }
+  .qty[aria-invalid='true'] {
+    border-color: var(--pl-color-error);
+  }
+  .range {
+    color: var(--pl-color-text-muted);
+    font-size: var(--pl-text-sm);
+    margin: var(--pl-space-2) 0 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pl-space-3);
+    margin-top: var(--pl-space-5);
+  }
+  .actions [hidden] {
+    display: none;
+  }
+  .graph {
+    background: var(--pl-color-surface-sunken);
+    border-radius: var(--pl-radius-md);
+    margin: 0;
+    padding: var(--pl-space-4);
+  }
+  .graph figcaption {
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-sm);
+    margin-bottom: var(--pl-space-2);
+  }
+  .graph svg {
+    display: block;
+    height: auto;
+    margin-inline: auto;
+    max-width: 32rem;
+    width: 100%;
+  }
+  .g-main {
+    fill: none;
+    stroke: var(--pl-color-border);
+    stroke-dasharray: 2 8;
+    stroke-linecap: round;
+    stroke-width: 3;
+  }
+  .g-out,
+  .g-in {
+    fill: none;
+    stroke: var(--pl-deep-ink);
+    stroke-linecap: round;
+    stroke-width: 4;
+    transition: stroke var(--pl-duration-base) var(--pl-ease-standard);
+  }
+  .g-in {
+    stroke: var(--pl-ink-300);
+    stroke-dasharray: 6 8;
+  }
+  .g-v1 circle {
+    fill: var(--pl-deep-ink);
+  }
+  .g-v1 text,
+  .g-v2 text {
+    fill: var(--pl-cloud-white);
+    font-size: 15px;
+  }
+  .g-paper path {
+    stroke: var(--pl-deep-ink);
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+  }
+  .g-paper--a path {
+    fill: var(--pl-tangerine);
+  }
+  .g-paper--b path {
+    fill: var(--pl-sun-yellow);
+  }
+  .g-paper text {
+    fill: var(--pl-deep-ink);
+    font-size: 13px;
+  }
+  .g-paper .g-qty {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .g-conflict {
+    display: none;
+  }
+  .g-conflict path {
+    fill: var(--pl-tangerine);
+    stroke: var(--pl-deep-ink);
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+  .g-conflict text {
+    fill: var(--pl-deep-ink);
+    font-size: 15px;
+  }
+  .g-v2 circle {
+    fill: transparent;
+    stroke: var(--pl-ink-300);
+    stroke-dasharray: 5 5;
+    stroke-width: 3;
+  }
+  .g-v2 text {
+    fill: var(--pl-ink-500);
+  }
+  .graph[data-phase='conflict'] .g-in {
+    stroke: var(--pl-tangerine-700);
+  }
+  .graph[data-phase='conflict'] .g-conflict {
+    display: inline;
+  }
+  .graph[data-phase='compatible'] .g-in {
+    stroke: var(--pl-electric-blue);
+  }
+  .graph[data-phase='merged'] .g-in {
+    stroke: var(--pl-electric-blue);
+    stroke-dasharray: none;
+  }
+  .graph[data-phase='merged'] .g-v2 circle {
+    fill: var(--pl-electric-blue);
+    stroke: var(--pl-deep-ink);
+    stroke-dasharray: none;
+  }
+  .graph[data-phase='merged'] .g-v2 text {
+    fill: var(--pl-cloud-white);
+  }
+  .result {
+    margin-top: var(--pl-space-4);
+  }
+  .result [hidden] {
+    display: none;
+  }
+  .hint {
+    color: var(--pl-color-text-muted);
+    margin: 0;
+  }
+  .stats {
+    display: grid;
+    gap: var(--pl-space-2);
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    margin: 0 0 var(--pl-space-4);
+  }
+  .stats div {
+    border-left: 3px solid var(--pl-color-text);
+    padding-left: var(--pl-space-3);
+  }
+  .stats dt {
+    color: var(--pl-color-text-muted);
+    font-size: var(--pl-text-sm);
+  }
+  .stats dd {
+    font-family: var(--pl-font-display);
+    font-size: var(--pl-text-xl);
+    font-weight: var(--pl-font-weight-bold);
+    margin: 0;
+  }
+  .stats .mono {
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-base);
+  }
+  .callout {
+    border: var(--pl-border-width-strong) solid currentColor;
+    border-radius: var(--pl-radius-md);
+    padding: var(--pl-space-4) var(--pl-space-5);
+  }
+  .callout h3 {
+    align-items: center;
+    display: flex;
+    font-size: var(--pl-text-xl);
+    gap: var(--pl-space-2);
+    margin: 0 0 var(--pl-space-2);
+  }
+  .callout h3 svg {
+    fill: none;
+    flex: none;
+    height: 1.5rem;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+    width: 1.5rem;
+  }
+  .callout p {
+    color: var(--pl-color-text);
+    margin: 0 0 var(--pl-space-3);
+  }
+  .callout--conflict {
+    background: var(--pl-color-conflict-bg);
+    color: var(--pl-color-conflict);
+  }
+  .callout--ok {
+    background: var(--pl-color-success-bg);
+    color: var(--pl-color-success);
+  }
+  .callout--merged {
+    background: var(--pl-color-digital-bg);
+    color: var(--pl-color-digital);
+  }
+  .callout--merged .stats div {
+    border-left-color: var(--pl-color-digital);
+  }
+  .callout .stats dd {
+    color: var(--pl-color-text);
+  }
+  .blocked {
+    align-items: center;
+    display: flex;
+    font-weight: var(--pl-font-weight-semibold);
+    gap: var(--pl-space-2);
+  }
+  .blocked svg {
+    fill: none;
+    height: 1.2rem;
+    stroke: currentColor;
+    stroke-width: 2;
+    width: 1.2rem;
+  }
+  .alloc {
+    border: 0;
+    border-top: var(--pl-border-width) solid currentColor;
+    color: var(--pl-color-text);
+    margin: var(--pl-space-4) 0 0;
+    min-width: 0;
+    padding: var(--pl-space-4) 0 0;
+  }
+  .alloc legend {
+    float: left;
+    font-family: var(--pl-font-display);
+    font-size: var(--pl-text-lg);
+    font-weight: var(--pl-font-weight-bold);
+    padding: 0;
+    width: 100%;
+  }
+  .alloc legend + * {
+    clear: both;
+  }
+  .alloc-hint {
+    font-size: var(--pl-text-sm);
+  }
+  .alloc-fields {
+    display: grid;
+    gap: var(--pl-space-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .allocated {
+    font-family: var(--pl-font-mono);
+    font-size: var(--pl-text-sm);
+    margin-top: var(--pl-space-3);
+  }
+  .errors {
+    color: var(--pl-color-error);
+    font-size: var(--pl-text-sm);
+    font-weight: var(--pl-font-weight-medium);
+    margin: 0 0 var(--pl-space-3);
+    padding-left: 1.1rem;
+  }
+  @media (min-width: 62rem) {
+    .ui {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+  }
+</style>
