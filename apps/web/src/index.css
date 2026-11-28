@@ -2046,3 +2046,104 @@ body {
   gap: var(--pl-space-3);
   min-width: 0;
 }
+
+/* ---------- Offline use ---------- */
+.offline-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pl-space-2);
+  margin: 0;
+  padding: var(--pl-space-2) var(--pl-space-3);
+  border: var(--pl-border-width) solid currentColor;
+  border-radius: var(--pl-radius-md);
+  font-size: var(--pl-text-sm);
+  font-weight: var(--pl-font-weight-semibold);
+  line-height: 1.35;
+}
+.offline-chip > svg {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-block-start: 0.1rem;
+}
+.offline-chip--ready {
+  background: var(--pl-color-success-bg);
+  color: var(--pl-color-success);
+}
+.offline-chip--failed {
+  background: var(--pl-color-warning-bg);
+  color: var(--pl-color-warning);
+}
+.offline-chip--preparing,
+.offline-chip--insecure,
+.offline-chip--unsupported,
+.offline-chip--development {
+  background: var(--pl-color-surface-sunken);
+  color: var(--pl-color-text-muted);
+}
+.offline-chip--preparing > svg {
+  animation: pl-spin 1.2s linear infinite;
+}
+@keyframes pl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .offline-chip--preparing > svg {
+    animation: none;
+  }
+}
+.sidebar .offline-chip {
+  margin-inline: var(--pl-space-3);
+}
+.offline-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pl-space-2) var(--pl-space-3);
+  margin-block-end: var(--pl-space-4);
+  padding: var(--pl-space-3) var(--pl-space-4);
+  border: var(--pl-border-width) solid var(--pl-color-border);
+  border-inline-start-width: 4px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-color-surface-sunken);
+}
+.offline-banner--info {
+  border-inline-start-color: var(--pl-color-digital);
+}
+.offline-banner--info > svg {
+  color: var(--pl-color-digital);
+}
+.offline-banner--warning {
+  border-inline-start-color: var(--pl-color-warning);
+  background: var(--pl-color-warning-bg);
+}
+.offline-banner--warning > svg {
+  color: var(--pl-color-warning);
+}
+.offline-banner > svg {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.offline-banner__body {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.offline-banner__body p {
+  margin: 0;
+}
+.offline-banner__why {
+  margin: var(--pl-space-1) 0 0;
+  padding-inline-start: var(--pl-space-5);
+  font-size: var(--pl-text-sm);
+}
+.offline-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pl-space-2);
+}
+.offline-banner__actions .button:disabled {
+  cursor: not-allowed;
+}

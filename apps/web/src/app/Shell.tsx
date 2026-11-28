@@ -19,6 +19,7 @@ import { useI18n } from '../i18n/I18nProvider.tsx';
 import { lastWorkspace } from '../preferences.ts';
 import type { WorkspaceRecord } from '../storage/db.ts';
 import { useWorkspaces } from '../storage/queries.ts';
+import { OfflineBanner, OfflineChip } from '../offline/OfflineStatus.tsx';
 import { focusPageTitle } from '../ui/Page.tsx';
 import { workspacePath } from './WorkspaceRoute.tsx';
 
@@ -106,6 +107,7 @@ export function Shell() {
             </li>
           </ul>
         </nav>
+        <OfflineChip />
         <p className="sidebar__local">
           <HardDrive aria-hidden="true" />
           <span>{t.app.localOnly}</span>
@@ -118,6 +120,7 @@ export function Shell() {
       </header>
 
       <main id="main" className="main" tabIndex={-1}>
+        <OfflineBanner />
         <Outlet />
       </main>
 

@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n/I18nProvider.tsx';
 import { repository } from '../../storage/client.ts';
 import type { AppError } from '../../storage/errors.ts';
 import { useDocuments } from '../../storage/queries.ts';
+import { useUpdateGuard } from '../../offline/useUpdateGuard.ts';
 import { Field } from '../../ui/Field.tsx';
 import { Badge, Loading, Notice, PageHeader } from '../../ui/Page.tsx';
 import { useToast } from '../../ui/Toasts.tsx';
@@ -40,6 +41,8 @@ export function TranscribePage() {
   const [addToBatch, setAddToBatch] = useState(true);
   const [formError, setFormError] = useState<AppError | null>(null);
   const [busy, setBusy] = useState(false);
+  const typed = note.trim() !== '' || Object.values(inputs).some((line) => line.withdraw.trim() || line.add.trim() || line.name.trim() || line.minimum.trim());
+  useUpdateGuard(typed, 'transcription');
   const docPath = (id: string) => `${workspacePath(workspace.id)}/documents/${encodeURIComponent(id)}`;
 
   if (!documents) return <Loading />;

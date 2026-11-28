@@ -2,6 +2,7 @@ import { ChevronRight, History, Layers, ScanLine, Settings, type LucideIcon } fr
 import { Link } from 'react-router';
 import { useWorkspaceView, workspacePath } from '../../app/WorkspaceRoute.tsx';
 import { useI18n } from '../../i18n/I18nProvider.tsx';
+import { OfflineChip } from '../../offline/OfflineStatus.tsx';
 import { PageHeader } from '../../ui/Page.tsx';
 
 /** Mobile "More" tab: scanner, history, workspace management, and settings. */
@@ -18,6 +19,7 @@ export function MorePage() {
   return (
     <div className="page page--narrow">
       <PageHeader eyebrow={workspace.name} title={t.nav.more} />
+      <OfflineChip />
       <ul className="link-list">
         {links.map(({ to, label, icon: Icon }) => (
           <li key={to}>

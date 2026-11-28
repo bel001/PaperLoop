@@ -6,5 +6,5 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src/**/*.test.ts", "src/storage/**/*.ts", "src/i18n/**/*.ts"]
+  "include": ["src/**/*.test.ts", "src/storage/**/*.ts", "src/i18n/**/*.ts", "src/offline/state.ts", "src/offline/guard.ts", "src/offline/tabs.ts", "src/offline/persist.ts", "src/offline/sw-client.ts", "src/offline/*.test.ts"]
 }

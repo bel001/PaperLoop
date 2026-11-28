@@ -31,7 +31,8 @@ export type ScanErrorCode =
   | 'geometry.degenerate'
   | 'pdf.tooManyItems'
   | 'pdf.linesMismatch'
-  | 'pdf.failed';
+  | 'pdf.failed'
+  | 'app.chunkFailed';
 
 export type AppErrorCode = DomainErrorCode | ImportErrorCode | StorageErrorCode | DocumentErrorCode | MergeErrorCode | ResolutionIssueCode | ScanErrorCode;
 

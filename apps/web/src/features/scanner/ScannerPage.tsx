@@ -13,6 +13,7 @@ import { useDocuments } from '../../storage/queries.ts';
 import { Field } from '../../ui/Field.tsx';
 import { Badge, Loading, Notice, PageHeader, type BadgeTone } from '../../ui/Page.tsx';
 import { useToast } from '../../ui/Toasts.tsx';
+import { useUpdateGuard } from '../../offline/useUpdateGuard.ts';
 import { shortId } from '../documents/lookup.ts';
 import { processImage, type ScanResult } from './process.ts';
 import { buildScanSubmission, fieldKey, initialValue, readValue } from './scan-model.ts';
@@ -133,6 +134,8 @@ function ReviewForm({ result, source, capturedAt, readOnly, onRetake }: { result
   const navigate = useNavigate();
   const { workspace } = useWorkspaceView();
   const { checkout, recognition, readings } = result;
+  // Mounted only while a scan is on screen and not yet submitted.
+  useUpdateGuard(true, 'scan-review');
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(readings.map((r) => [fieldKey(r), initialValue(r)])));
   const [missing, setMissing] = useState<string[]>([]);
   const [note, setNote] = useState('');

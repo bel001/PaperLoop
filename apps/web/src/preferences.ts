@@ -40,6 +40,21 @@ export function applyTheme(theme: ThemePreference) {
   const root = document.documentElement;
   if (theme === 'system') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', theme);
+  applyBrowserColor(theme);
+}
+
+/** Browser UI colors (index.html): Cloud White and Deep Ink from the Electric Ink tokens. */
+const BROWSER_COLORS = { light: '#f8faff', dark: '#101828' } as const;
+
+/**
+ * A forced theme sets both theme-color tags to its color; "system" restores
+ * each tag to the color of the scheme in its media query.
+ */
+function applyBrowserColor(theme: ThemePreference) {
+  for (const tag of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    const own = (tag.getAttribute('media') ?? '').includes('dark') ? 'dark' : 'light';
+    tag.content = BROWSER_COLORS[theme === 'system' ? own : theme];
+  }
 }
 
 export const lastWorkspace = () => read(KEYS.lastWorkspace);

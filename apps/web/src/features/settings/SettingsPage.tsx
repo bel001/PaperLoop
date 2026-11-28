@@ -4,6 +4,8 @@ import { useTheme } from '../../app/theme.tsx';
 import { format, LOCALE_NAMES, LOCALES } from '../../i18n/dictionary.ts';
 import { useI18n } from '../../i18n/I18nProvider.tsx';
 import { lastWorkspace, type ThemePreference } from '../../preferences.ts';
+import { useOffline } from '../../offline/OfflineProvider.tsx';
+import { OfflineSettingsSection } from '../../offline/OfflineStatus.tsx';
 import { useWorkspaces } from '../../storage/queries.ts';
 import { Notice, PageHeader } from '../../ui/Page.tsx';
 import { useExportWorkspace } from '../workspaces/useExportWorkspace.ts';
@@ -28,7 +30,8 @@ export function SettingsPage() {
   const workspaces = useWorkspaces();
   const exportWorkspace = useExportWorkspace();
   const [info, setInfo] = useState<StorageInfo | null>(null);
-  const [persistDenied, setPersistDenied] = useState(false);
+  const offline = useOffline();
+  const persistDenied = offline.persist?.outcome === 'denied';
 
   useEffect(() => {
     let live = true;
@@ -41,8 +44,7 @@ export function SettingsPage() {
   const last = workspaces?.find((w) => w.id === lastWorkspace());
 
   const requestPersist = async () => {
-    const granted = await navigator.storage?.persist?.().catch(() => false);
-    setPersistDenied(!granted);
+    await offline.askPersistence();
     setInfo(await readStorageInfo());
   };
 
@@ -118,6 +120,8 @@ export function SettingsPage() {
           <p className="muted">{t.settings.exportNone}</p>
         )}
       </section>
+
+      <OfflineSettingsSection />
 
       <section className="card stack" aria-labelledby="set-about">
         <h2 id="set-about" className="card__title">

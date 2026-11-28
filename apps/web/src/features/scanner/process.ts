@@ -47,7 +47,12 @@ export async function processImage(file: File, checkouts: readonly DocumentCheck
   bitmap.close();
   const pixels = ctx.getImageData(0, 0, width, height);
 
-  const { recognizePage } = await import('@paperloop/vision');
+  let recognizePage: typeof import('@paperloop/vision').recognizePage;
+  try {
+    ({ recognizePage } = await import('@paperloop/vision'));
+  } catch {
+    return { ok: false, error: { code: 'app.chunkFailed' } };
+  }
   let identified: ReturnType<typeof identify> | null = null;
   const result = recognizePage(pixels, (qrText) => {
     identified = identify(qrText, checkouts);

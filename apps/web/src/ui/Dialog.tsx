@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from 'react';
 import { useI18n } from '../i18n/I18nProvider.tsx';
+import { useUpdateGuard } from '../offline/useUpdateGuard.ts';
 
 interface DialogProps {
   readonly title: string;
@@ -20,6 +21,8 @@ export function Dialog({ title, onClose, onSubmit, children, footer, size = 'md'
   const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  // An open window may hold unsaved input or a confirmation in flight.
+  useUpdateGuard(true, 'dialog');
 
   useEffect(() => {
     const dialog = ref.current;

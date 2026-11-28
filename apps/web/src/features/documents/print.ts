@@ -17,8 +17,13 @@ export async function documentPdf(checkout: DocumentCheckout, workspaceName: str
   if (!canPrint(checkout)) return { ok: false, error: { code: 'pdf.tooManyItems', details: { max: MAX_PRINTABLE_ITEMS } } };
   const t: Dictionary = checkout.locale === 'es' ? es : en;
   const f = createFormatters(checkout.locale, t);
+  let renderDocumentPdf: typeof import('@paperloop/documents/pdf').renderDocumentPdf;
   try {
-    const { renderDocumentPdf } = await import('@paperloop/documents/pdf');
+    ({ renderDocumentPdf } = await import('@paperloop/documents/pdf'));
+  } catch {
+    return { ok: false, error: { code: 'app.chunkFailed' } };
+  }
+  try {
     const result = await renderDocumentPdf({
       checkout,
       labels: {

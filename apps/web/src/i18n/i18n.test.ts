@@ -47,7 +47,7 @@ test('every error code the app can produce has a message in both languages', () 
     'resolution.amountExceedsRequest', 'resolution.reasonRequired', 'resolution.insufficientStock', 'resolution.invalidChoice',
     'resolution.tooLarge', 'storage.unavailable', 'storage.failed',
     'scan.evidence', 'scan.mismatch', 'qr.notFound', 'qr.format', 'qr.template', 'qr.mismatch', 'image.empty', 'image.unsupported',
-    'image.tooLarge', 'geometry.degenerate', 'pdf.tooManyItems', 'pdf.linesMismatch', 'pdf.failed',
+    'image.tooLarge', 'geometry.degenerate', 'pdf.tooManyItems', 'pdf.linesMismatch', 'pdf.failed', 'app.chunkFailed',
   ] as const satisfies readonly AppErrorCode[];
   for (const code of codes) {
     const [group, key] = code.split('.') as [string, string];

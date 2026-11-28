@@ -7,10 +7,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 5173 --strictPort",
-    "build": "vite build",
+    "build": "vite build && node scripts/check-precache.mjs && node --test scripts/check-precache.test.mjs",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "node --test \"src/**/*.test.ts\"",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p tsconfig.test.json"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p tsconfig.sw.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {
     "@paperloop/brand": "workspace:*",

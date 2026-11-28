@@ -52,5 +52,8 @@ PaperLoop ships in **English (`en`, default)** and **Spanish (`es`)**. Spanish i
 | Printable document | Documento imprimible |
 | Settings | Configuración |
 | Docs (bottom-navigation label for Documents only) | Docs |
+| Offline use | Uso sin conexión |
+| Update (new app version) | Actualización |
+| Reload | Recargar |
 
 Add new terms here before using them in the UI.
