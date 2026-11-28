@@ -1,0 +1,875 @@
+{
+  "schema": 1,
+  "historicalReportedTotal": 133,
+  "identity": "template ID plus label SHA256 for repeated/parameterized assertions",
+  "policy": "Every historical template must execute; mandatory skips/errors fail. Counts differing from historical reports require explicit reconciliation, not invented passes.",
+  "stages": [
+    {
+      "name": "offline-s0-interrupted-install",
+      "historicalReportedCount": 9,
+      "templates": [
+        {
+          "id": "S0.C01",
+          "expression": "'the service worker precache requests can be intercepted by the harness'",
+          "source": "offline-s0-interrupted-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S0.C02",
+          "expression": "'SW install requests were blocked by the harness'",
+          "source": "offline-s0-interrupted-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S0.C03",
+          "expression": "'interrupted install is reported as failed, not ready'",
+          "source": "offline-s0-interrupted-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S0.C04",
+          "expression": "'a banner explains it and offers a retry'",
+          "source": "offline-s0-interrupted-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S0.C05",
+          "expression": "'the page is not controlled by a worker that never installed'",
+          "source": "offline-s0-interrupted-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S0.C06",
+          "expression": "'the app still works online after the failed install'",
+          "source": "offline-s0-interrupted-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S0.C07",
+          "expression": "'Settings names the failure (install)'",
+          "source": "offline-s0-interrupted-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S0.C08",
+          "expression": "'after the fault is gone, a retry reaches ready'",
+          "source": "offline-s0-interrupted-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S0.C09",
+          "expression": "'no uncaught page errors'",
+          "source": "offline-s0-interrupted-install.js",
+          "kind": "historical"
+        }
+      ],
+      "expectedPreservedAssertions": 9,
+      "originalSha256": "1c239705b05a2415fd19f06cfaa699d8cc7238bc61b5865b9710a09bb1f87e89"
+    },
+    {
+      "name": "offline-s1-install",
+      "historicalReportedCount": 19,
+      "templates": [
+        {
+          "id": "S1.C01",
+          "expression": "'clean profile: no worker, no cache, no stored data before the first visit'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C02",
+          "expression": "'1. first visit: the offline status reaches \"ready\"'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C03",
+          "expression": "'the page is controlled by the worker (first install claims the page)'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C04",
+          "expression": "'chip text (English)'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C05",
+          "expression": "'2. every file in the worker list is in the precache cache, and nothing else'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C06",
+          "expression": "'the lazy chunks (PDF, image processing, scanner page) are stored'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C07",
+          "expression": "'only one cache holds the app files'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C08",
+          "expression": "'this page never loaded the PDF, scanner, or image-processing chunks (they are stored, not used yet)'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C09",
+          "expression": "'the manifest is linked and valid'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C10",
+          "expression": "'manifest icons (192, 512, maskable) are served as PNG'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C11",
+          "expression": "'light and dark theme-color tags'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C12",
+          "expression": "'Settings → Offline use shows ready, controlled, online, build e2e-1, no update, persistence not asked yet'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C13",
+          "expression": "'persistence is not requested before a workspace exists'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C14",
+          "expression": "'D4: after the first workspace, persistence was requested once and the outcome recorded'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C15",
+          "expression": "'Settings states the outcome without promising permanence'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C16",
+          "expression": "'chip text (Spanish)'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C17",
+          "expression": "'320 px, Spanish: the status chip fits (no horizontal overflow)'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C18",
+          "expression": "'still ready after a reload while online'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C19",
+          "expression": "'all requests of this stage went to the app origin only'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S1.C20",
+          "expression": "'no console or page errors'",
+          "source": "offline-s1-install.js",
+          "kind": "historical"
+        }
+      ],
+      "expectedPreservedAssertions": 20,
+      "originalSha256": "8917e1a87cc9a61e0fbc1cf82e422c26216016e265826f71e5e450dba0f55be3"
+    },
+    {
+      "name": "offline-s2-offline-create",
+      "historicalReportedCount": 22,
+      "templates": [
+        {
+          "id": "S2.C01",
+          "expression": "'the preview server is stopped (a direct request cannot connect)'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C02",
+          "expression": "'4. reload offline: the app opens'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C03",
+          "expression": "'the status is still \"ready\" offline (readiness is not connection)'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C04",
+          "expression": "'the connection is reported offline and the banner says so calmly'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C05",
+          "expression": "'banner text (English)'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C06",
+          "expression": "`4. direct navigation offline: ${name}`",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C07",
+          "expression": "'the scanner chunk was served from the offline cache (no network transfer)'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C08",
+          "expression": "'a missing file is not answered with HTML'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C09",
+          "expression": "'4. reopen offline: a new tab opens the workspace'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C10",
+          "expression": "'5. inventory created offline: Food boxes, 10'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C11",
+          "expression": "'D4: creating another workspace did not ask for persistence again'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C12",
+          "expression": "'6. two independently identifiable documents'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C13",
+          "expression": "'6. the PDFs were generated offline and are real PDFs'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C14",
+          "expression": "'6. both documents come from the same base revision'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C15",
+          "expression": "'the PDF engine chunk was served from the offline cache'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C16",
+          "expression": "'every request in this stage was to the app origin'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C17",
+          "expression": "'no request failed except the deliberate missing-file probe'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S2.C18",
+          "expression": "'no console or page errors'",
+          "source": "offline-s2-offline-create.js",
+          "kind": "historical"
+        }
+      ],
+      "expectedPreservedAssertions": 22,
+      "originalSha256": "5b632a2f5e4e952946132fca4d429fa37b60a5132d2e39ce06fdf005e1d1b14d"
+    },
+    {
+      "name": "offline-s3-offline-scan",
+      "historicalReportedCount": 29,
+      "templates": [
+        {
+          "id": "S3.C01",
+          "expression": "'the context is still offline and the server is stopped'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C02",
+          "expression": "'two open documents exist in the Food bank workspace'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C03",
+          "expression": "'7. QR decoded offline: document A identified'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C04",
+          "expression": "'7. A reads 7 (read), Received empty, quality good (SYNTHETIC image)'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C05",
+          "expression": "'7. B reads 6, quality good, no horizontal overflow (Spanish, 360 px, SYNTHETIC image)'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C06",
+          "expression": "'8. scanning did not create a revision'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C07",
+          "expression": "'8. 13 requested, 10 available, 3 short'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C08",
+          "expression": "'8. the inventory is still 10 before confirmation'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C09",
+          "expression": "'9. the plan shows 10 → 0 and nothing was committed while planning'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C10",
+          "expression": "'9. exactly one new revision'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C11",
+          "expression": "'9. provenance: both sources recorded as scanned'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C12",
+          "expression": "'9. original requests 7 and 6 kept, allocations 6 and 4'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C13",
+          "expression": "'9. 0 boxes left'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C14",
+          "expression": "'10. rescan A: the page says it was already received'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C15",
+          "expression": "'10. rescan A is a duplicate'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C16",
+          "expression": "'10. rescan B is a duplicate'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C17",
+          "expression": "'10. a rescan that reads a different value is refused'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C18",
+          "expression": "'10. none of the rescans created a revision'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C19",
+          "expression": "'10. a curled page is never read as another number; an unread field is left for a person (SYNTHETIC image)'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C20",
+          "expression": "'12. an export file was produced offline'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C21",
+          "expression": "'12. the export was imported as a copy offline and opened as a new workspace'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C22",
+          "expression": "'12. the copy has the same inventory (0 boxes) and its merged history'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C23",
+          "expression": "'12. the copy kept the scan provenance'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C24",
+          "expression": "'11. after closing every tab and reopening: both documents are merged'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C25",
+          "expression": "'11. after reopening: 0 boxes'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C26",
+          "expression": "'11. after reopening: still ready, still offline'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C27",
+          "expression": "'14. every request of this stage went to the app origin'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C28",
+          "expression": "'14. no request failed'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S3.C29",
+          "expression": "'no console or page errors'",
+          "source": "offline-s3-offline-scan.js",
+          "kind": "historical"
+        }
+      ],
+      "expectedPreservedAssertions": 29,
+      "originalSha256": "e2d1e36289aef8e5bceae6619d7abfaca9f95c204480065b70abbaa9dace5dc8"
+    },
+    {
+      "name": "offline-s4-update",
+      "historicalReportedCount": 25,
+      "templates": [
+        {
+          "id": "S4.C01",
+          "expression": "'before: Settings shows the old build'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C02",
+          "expression": "'the new version is offered in the tab that checked'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C03",
+          "expression": "'the other tab also sees that a new version is ready'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C04",
+          "expression": "'no tab reloaded by itself when the update arrived'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C05",
+          "expression": "'the build is still the old one until someone chooses'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C06",
+          "expression": "'the new worker waits; the old one stays active'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C07",
+          "expression": "'Update now is blocked while another tab has a scan under review'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C08",
+          "expression": "'tab 2 is blocked by its own scan under review'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C09",
+          "expression": "'a tab opened later still sees the waiting version'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C10",
+          "expression": "'Update now is blocked while a window is open in this tab'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C11",
+          "expression": "'Update now is blocked while a transcription has typed text'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C12",
+          "expression": "'the decision typed in tab 2 is still there'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C13",
+          "expression": "'once no tab has unfinished work, Update now is enabled'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C14",
+          "expression": "'applying the update reloaded the tab that asked'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C15",
+          "expression": "'after: Settings shows the new build'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C16",
+          "expression": "'after: offline files ready and the page is controlled'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C17",
+          "expression": "'tab 2 was not reloaded'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C18",
+          "expression": "'tab 2 kept its in-memory state (search text)'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C19",
+          "expression": "'tab 2 shows the \"updated in another tab\" notice with a Reload button'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C20",
+          "expression": "'the PDF engine file has the same name in both builds, so the old tab still prints'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C21",
+          "expression": "'the old tab cannot load the removed PDF engine file and says so (no blank page)'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C22",
+          "expression": "'tab 2 after its own reload: the new build'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C23",
+          "expression": "'the whole domain is unchanged by the update (every IndexedDB store)'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C24",
+          "expression": "'the cache now equals the new worker list'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C25",
+          "expression": "'the old main bundle was removed from the cache'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S4.C26",
+          "expression": "'no console or page errors'",
+          "source": "offline-s4-update.js",
+          "kind": "historical"
+        }
+      ],
+      "expectedPreservedAssertions": 25,
+      "originalSha256": "a70551a7d5a9f8e5a19b12f400f44141cabb1faecfd7e8118a7c1bbe21a2e0ba"
+    },
+    {
+      "name": "offline-s5a-offline-after-update",
+      "historicalReportedCount": 6,
+      "templates": [
+        {
+          "id": "S5.C01",
+          "expression": "'the preview server is stopped'",
+          "source": "offline-s5a-offline-after-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S5.C02",
+          "expression": "'offline after the update: the new version opens'",
+          "source": "offline-s5a-offline-after-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S5.C03",
+          "expression": "'offline after the update: all offline files are present'",
+          "source": "offline-s5a-offline-after-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S5.C04",
+          "expression": "'offline after the update: the history of the workspace is there'",
+          "source": "offline-s5a-offline-after-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S5.C05",
+          "expression": "'offline after the update: the scanner opens (new lazy chunk from the cache)'",
+          "source": "offline-s5a-offline-after-update.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S5.C06",
+          "expression": "'no page errors'",
+          "source": "offline-s5a-offline-after-update.js",
+          "kind": "historical"
+        }
+      ],
+      "expectedPreservedAssertions": 6,
+      "originalSha256": "ea3e755ce8af3e5d8e428c0a71a2a9bc17f2c924f24d0b3d473e0f7a9560a391"
+    },
+    {
+      "name": "offline-s5b-faults",
+      "historicalReportedCount": 15,
+      "templates": [
+        {
+          "id": "S6.C01",
+          "expression": "'before: the context runs the old build'",
+          "source": "offline-s5b-faults.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S6.C02",
+          "expression": "'failed update: Settings says the new version could not be saved'",
+          "source": "offline-s5b-faults.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S6.C03",
+          "expression": "'failed update: still ready, no update offered, same build'",
+          "source": "offline-s5b-faults.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S6.C04",
+          "expression": "'failed update: the app keeps working'",
+          "source": "offline-s5b-faults.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S6.C05",
+          "expression": "'without BroadcastChannel: the page has no channel'",
+          "source": "offline-s5b-faults.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S6.C06",
+          "expression": "'without BroadcastChannel: the new version is offered with a warning and a confirm button'",
+          "source": "offline-s5b-faults.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S6.C07",
+          "expression": "'without BroadcastChannel: after confirming, this tab reloads into the new build'",
+          "source": "offline-s5b-faults.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S6.C08",
+          "expression": "'a removed offline file is detected (incomplete, chip and banner say so)'",
+          "source": "offline-s5b-faults.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S6.C09",
+          "expression": "'Repair offline files restores it online'",
+          "source": "offline-s5b-faults.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S6.C10",
+          "expression": "`persistence \"${name}\" is shown honestly`",
+          "source": "offline-s5b-faults.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S6.C11",
+          "expression": "`Spanish, dark, ${width} px: no horizontal overflow`",
+          "source": "offline-s5b-faults.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S6.C12",
+          "expression": "'Spanish Settings section title'",
+          "source": "offline-s5b-faults.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S6.C13",
+          "expression": "'no page errors'",
+          "source": "offline-s5b-faults.js",
+          "kind": "historical"
+        }
+      ],
+      "expectedPreservedAssertions": 15,
+      "originalSha256": "1110479341075218babeb4b1b73d6c10939e446c3999bb6a2637199d41afa605"
+    },
+    {
+      "name": "offline-s6-timeline",
+      "historicalReportedCount": 8,
+      "templates": [
+        {
+          "id": "S7.C01",
+          "expression": "'merged document: created, received, merged, in that order'",
+          "source": "offline-s6-timeline.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S7.C02",
+          "expression": "'received by scan, with source and image quality'",
+          "source": "offline-s6-timeline.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S7.C03",
+          "expression": "'merged links to its revision'",
+          "source": "offline-s6-timeline.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S7.C04",
+          "expression": "'the limits note says what is not recorded'",
+          "source": "offline-s6-timeline.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S7.C05",
+          "expression": "'open document: only \"created\"'",
+          "source": "offline-s6-timeline.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S7.C06",
+          "expression": "'cancelled document: shows the cancellation date (the stored updatedAt)'",
+          "source": "offline-s6-timeline.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S7.C07",
+          "expression": "'Spanish, 320 px: translated and no horizontal overflow'",
+          "source": "offline-s6-timeline.js",
+          "kind": "historical"
+        },
+        {
+          "id": "S7.C08",
+          "expression": "'no page errors'",
+          "source": "offline-s6-timeline.js",
+          "kind": "historical"
+        }
+      ],
+      "expectedPreservedAssertions": 8,
+      "originalSha256": "815e1b073beccd0e29d8a2c63b51b0a48e423ce83ca456a0884d6382f9c1ed9b"
+    }
+  ],
+  "alternativeGroups": [
+    [
+      "S4.C20",
+      "S4.C21"
+    ]
+  ],
+  "reconciliations": [
+    {
+      "stage": "offline-s1-install",
+      "reported": 19,
+      "sourceAssertions": 20,
+      "reason": "The original callback contains 20 checks; all are preserved. The historical report undercount is not removed or represented as a new implementation test."
+    }
+  ],
+  "expectedPreservedSourceAssertions": 134,
+  "substitutions": [
+    {
+      "stage": "offline-s5b-faults",
+      "reason": "Arm the failed-update network fault before the first online navigation; keep an old client alive while switching tabs so the no-channel assertion exercises a waiting update instead of natural activation."
+    },
+    {
+      "templates": [
+        "S4.C20",
+        "S4.C21"
+      ],
+      "reason": "Mutually exclusive original branches: retained versus removed PDF chunk. One must run, not both claimed as passed."
+    }
+  ],
+  "sourceHashEncoding": "UTF-8, canonical LF"
+}

@@ -30,7 +30,7 @@ const sources = maps.flatMap((path) => JSON.parse(readFileSync(path, 'utf8')).so
 for (const name of ['workbox-window', 'workbox-precaching']) {
   assert(sources.some((source) => source.includes(`/node_modules/${name}/`)), `positive control missing: ${name}`);
 }
-for (const name of ['glob', 'minimatch', 'workbox-build']) {
+for (const name of ['glob', 'minimatch', 'workbox-build', 'wrangler', 'miniflare', 'workerd', '@playwright/test', '@axe-core/playwright', 'axe-core']) {
   assert(!sources.some((source) => source.includes(`/node_modules/${name}/`)), `build-time package shipped: ${name}`);
 }
 console.log(`Browser bundle audit OK: ${maps.length} source maps; glob, minimatch and workbox-build absent; Workbox runtime positive controls present.`);
