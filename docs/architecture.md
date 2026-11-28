@@ -20,7 +20,7 @@ graph TD
 
 | Path | Status | Role |
 | --- | --- | --- |
-| `apps/landing` | Implemented (placeholder) | Public marketing website. Astro 7, Tailwind CSS 4, static output |
+| `apps/landing` | Implemented (Phase 02) | Bilingual marketing website (en at `/`, es at `/es/`) with an interactive concept simulation. Astro 7 static output, no UI framework |
 | `apps/web` | Implemented (placeholder) | The PaperLoop application. React 19, Vite 8. Offline-first PWA planned |
 | `packages/brand` | Implemented (Phase 01) | Design tokens, self-hosted fonts, contrast tests, approved logo family, icons, social images. Used by both apps via `workspace:*` |
 | `packages/*` (others) | Planned | Shared libraries, see [`packages/README.md`](../packages/README.md) |
@@ -61,6 +61,15 @@ Logos are imported from `@paperloop/brand/logo/*`. Favicons and app icons are se
 ## Tests
 
 `corepack pnpm test` runs each workspace's `test` script. Today that means the `packages/brand` tests (WCAG contrast, product identity, generated asset checks), which use Node's built-in test runner with no test framework installed. `corepack pnpm validate` runs type checks, tests, and builds.
+
+## Marketing site (Phase 02)
+
+- **Routing**: Astro native i18n with `prefixDefaultLocale: false`. `pages/index.astro` and `pages/es/index.astro` only pass a locale to `layouts/Landing.astro`.
+- **Copy**: typed dictionaries in `src/i18n/`. Spanish `satisfies` the English shape, and `i18n.test.ts` checks key and placeholder parity.
+- **Interactivity**: three small bundled scripts (nav and theme, the demo, plus an inline theme bootstrap). There are no React islands.
+- **Demo**: `src/demo/simulation.ts` is a pure, tested model used only for the marketing simulation. It does not import from `apps/web` or `packages/*` and is not the future merge engine.
+- **Progressive enhancement**: without JavaScript, the demo shows a static walkthrough and the navigation shows all links.
+- **Configuration**: `PUBLIC_SITE_URL` and `PUBLIC_APP_URL` ([deployment.md](deployment.md)).
 
 ## Supply chain
 

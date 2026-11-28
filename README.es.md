@@ -19,19 +19,20 @@ PaperLoop se desarrolla para el hackathon Kiroween 2026 (categoría Frankenstein
 
 ## Estado
 
-**Fase 01 completada: identidad de marca y sistema de diseño.** El repositorio contiene el monorepo, el paquete de marca compartido con la familia de logo aprobada y páginas provisionales para ambas apps. Las funciones del producto descritas arriba están **planificadas, todavía no implementadas**. Aún no hay un despliegue público.
+**Fase 02: sitio web bilingüe.** El repositorio contiene el monorepo, el paquete de marca compartido, el sitio web en inglés y español con una simulación interactiva del concepto, y una página provisional para la app. Las funciones del producto descritas arriba están **planificadas, todavía no implementadas**. Aún no hay un despliegue público.
 
 | Capacidad | Estado |
 | --- | --- |
 | Monorepo, TypeScript estricto, builds independientes | Implementado |
 | Tokens de marca compartidos, fuentes alojadas localmente, pruebas de contraste (`packages/brand`) | Implementado |
 | Familia de logo, favicons, iconos de app, imágenes para redes | Implementado (Paper Branch) |
-| Sitio de marketing (`apps/landing`) | Página provisional |
+| Sitio de marketing (`apps/landing`), inglés en `/`, español en `/es/` | Implementado (sin desplegar) |
+| Simulación interactiva del conflicto de 10 cajas | Implementado (solo simulación, no el motor de conciliación) |
 | Aplicación (`apps/web`) | Página provisional |
 | Espacio de trabajo de inventario, versiones, motor de conciliación | Planificado (Fases 03–04) |
 | Generación de PDF y QR, escaneo, visión por computadora | Planificado (Fase 05) |
 | Resolución de conflictos, historial de auditoría, PWA sin conexión | Planificado (Fase 06) |
-| Interfaz en inglés y español | Planificado (Fases 02–03) |
+| Interfaz de la aplicación en inglés y español | Planificado (Fase 03) |
 
 ## Requisitos previos
 
@@ -50,7 +51,7 @@ corepack pnpm dev:web
 ```
 
 - Aplicación: http://localhost:5173/
-- Sitio de marketing (`corepack pnpm dev:landing`): http://localhost:4321/
+- Sitio de marketing (`corepack pnpm dev:landing`): http://localhost:4321/ (inglés) y http://localhost:4321/es/ (español)
 
 Para una instalación reproducible que nunca modifica el lockfile, usa `corepack pnpm install --frozen-lockfile`.
 
@@ -68,13 +69,13 @@ Ejecútalos desde la raíz del repositorio:
 | `corepack pnpm preview:landing` | Sirve el sitio de marketing compilado |
 | `corepack pnpm preview:web` | Sirve la aplicación compilada (http://localhost:4173/) |
 | `corepack pnpm typecheck` | Verifica los tipos de todos los workspaces |
-| `corepack pnpm test` | Ejecuta las pruebas de los workspaces (contraste de la marca) |
+| `corepack pnpm test` | Ejecuta las pruebas de los workspaces (marca, simulación, traducciones) |
 | `corepack pnpm validate` | Verifica tipos, ejecuta pruebas y compila. Termina con error si algo falla |
 
 ## Estructura del repositorio
 
 ```
-apps/landing/   Sitio de marketing con Astro
+apps/landing/   Sitio de marketing con Astro (en, es)
 apps/web/       Aplicación con React + Vite
 packages/brand/ Tokens de diseño, fuentes, logo, iconos (ver packages/brand/README.md)
 marketing/      Guía de marca y materiales de lanzamiento
@@ -87,7 +88,7 @@ scripts/        Scripts auxiliares del workspace
 ## Documentación
 
 - [Steering de Kiro](.kiro/steering/) y [especificaciones](.kiro/specs/)
-- [Documentación técnica](docs/README.md) (en inglés), incluida la [arquitectura](docs/architecture.md) y los [registros de decisiones](docs/decisions/)
+- [Documentación técnica](docs/README.md) (en inglés), incluida la [arquitectura](docs/architecture.md), la [configuración de despliegue](docs/deployment.md) y los [registros de decisiones](docs/decisions/)
 - [Guía de marca](marketing/brandbook/brand-guidelines.es.md)
 - [Guía de usuario](docs/es/README.md)
 - [Cómo se usa Kiro](docs/kiro-usage.md) (en inglés)

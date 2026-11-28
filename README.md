@@ -17,19 +17,20 @@ PaperLoop is built for the Kiroween 2026 hackathon (Frankenstein category).
 
 ## Status
 
-**Phase 01 complete: brand identity and design system.** The repository contains the monorepo, the shared brand package with the approved logo family, and placeholder pages for both apps. The product features described above are **planned, not implemented yet**. There is no public deployment yet.
+**Phase 02: bilingual marketing website.** The repository contains the monorepo, the shared brand package, the English/Spanish marketing site with an interactive concept simulation, and a placeholder page for the app. The product features described above are **planned, not implemented yet**. There is no public deployment yet.
 
 | Capability | Status |
 | --- | --- |
 | Monorepo, strict TypeScript, independent app builds | Implemented |
 | Shared brand tokens, self-hosted fonts, contrast tests (`packages/brand`) | Implemented |
 | Logo family, favicons, app icons, social images | Implemented (Paper Branch) |
-| Marketing site (`apps/landing`) | Placeholder page |
+| Marketing site (`apps/landing`), English at `/`, Spanish at `/es/` | Implemented (not deployed) |
+| Interactive concept simulation of the 10-box conflict | Implemented (simulation only, not the merge engine) |
 | Application (`apps/web`) | Placeholder page |
 | Inventory workspace, versioning, merge engine | Planned (Phases 03–04) |
 | PDF and QR generation, scanning, computer vision | Planned (Phase 05) |
 | Conflict resolution, audit history, offline PWA | Planned (Phase 06) |
-| English and Spanish interface | Planned (Phases 02–03) |
+| English and Spanish application interface | Planned (Phase 03) |
 
 ## Prerequisites
 
@@ -48,7 +49,7 @@ corepack pnpm dev:web
 ```
 
 - Application: http://localhost:5173/
-- Marketing site (`corepack pnpm dev:landing`): http://localhost:4321/
+- Marketing site (`corepack pnpm dev:landing`): http://localhost:4321/ (English) and http://localhost:4321/es/ (Spanish)
 
 For a reproducible install that never changes the lockfile, use `corepack pnpm install --frozen-lockfile`.
 
@@ -66,13 +67,13 @@ Run from the repository root:
 | `corepack pnpm preview:landing` | Serve the built marketing site |
 | `corepack pnpm preview:web` | Serve the built application (http://localhost:4173/) |
 | `corepack pnpm typecheck` | Type-check all workspaces |
-| `corepack pnpm test` | Run workspace tests (brand contrast checks) |
+| `corepack pnpm test` | Run workspace tests (brand, simulation, translations) |
 | `corepack pnpm validate` | Type-check, test, and build. Exits non-zero on any failure |
 
 ## Repository layout
 
 ```
-apps/landing/   Astro marketing site
+apps/landing/   Astro marketing site (en, es)
 apps/web/       React + Vite application
 packages/brand/ Design tokens, fonts, logo, icons (see packages/brand/README.md)
 marketing/      Brand guidelines and launch materials
@@ -85,7 +86,7 @@ scripts/        Workspace helper scripts
 ## Documentation
 
 - [Kiro steering](.kiro/steering/) and [specifications](.kiro/specs/)
-- [Technical documentation](docs/README.md), including [architecture](docs/architecture.md) and [decision records](docs/decisions/)
+- [Technical documentation](docs/README.md), including [architecture](docs/architecture.md), [deployment configuration](docs/deployment.md), and [decision records](docs/decisions/)
 - [Brand guidelines](marketing/brandbook/brand-guidelines.md)
 - [User guide](docs/en/README.md)
 - [How Kiro is used](docs/kiro-usage.md)

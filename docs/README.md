@@ -10,6 +10,7 @@
 | Document | Content |
 | --- | --- |
 | [architecture.md](architecture.md) | Monorepo layout, package boundaries, dependency rules |
+| [deployment.md](deployment.md) | Build-time configuration for future hosting |
 | [i18n.md](i18n.md) | Planned English/Spanish translation architecture |
 | [tooling.md](tooling.md) | Optional development tools (none installed) |
 | [kiro-usage.md](kiro-usage.md) | How Kiro was used to build PaperLoop |

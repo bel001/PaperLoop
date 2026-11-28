@@ -17,7 +17,7 @@ PaperLoop's own code is licensed under the [MIT License](LICENSE). It uses the t
 | [typescript](https://github.com/microsoft/TypeScript) | 6.0.3 | Apache-2.0 | both apps (dev) | No |
 | [@types/react](https://github.com/DefinitelyTyped/DefinitelyTyped) | 19.3.3 | MIT | `apps/web` (dev) | No |
 | [@types/react-dom](https://github.com/DefinitelyTyped/DefinitelyTyped) | 19.3.0 | MIT | `apps/web` (dev) | No |
-| [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped) | 24.19.4 | MIT | `apps/web` (dev) | No |
+| [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped) | 24.19.4 | MIT | `apps/web`, `apps/landing`, `packages/brand` (dev) | No |
 | [pnpm](https://github.com/pnpm/pnpm) | 12.23.0 | MIT | package manager (via Corepack) | No |
 | [sharp](https://github.com/lovell/sharp) | 0.35.5 | Apache-2.0 (libvips binary: LGPL-3.0-or-later) | `packages/brand` asset generator (dev) | No. Only its PNG output is committed |
 | [opentype.js](https://github.com/opentypejs/opentype.js) | 2.0.0 | MIT | `packages/brand` asset generator (dev) | No |

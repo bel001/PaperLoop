@@ -44,7 +44,7 @@ paperloop/
 - Workspace package names use the `@paperloop/` scope (e.g. `@paperloop/web`, `@paperloop/core`).
 - Files: `kebab-case.ts`; React components: `PascalCase.tsx`.
 - Tests live next to the source as `*.test.ts`.
-- Locale files (from Phase 02/03): `src/i18n/locales/{en,es}/<feature>.json` (or `.ts`) inside each app. Never duplicate pages or components per language.
+- Locale files: `apps/landing/src/i18n/{en,es}.ts` (one typed dictionary per language). `apps/web` follows the same pattern in Phase 03. Never duplicate pages or components per language.
 
 ## Phase roadmap
 

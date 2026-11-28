@@ -85,6 +85,24 @@ Problems found and fixed along the way:
 - The first wordmark render failed: opentype.js 2.0 shaping threw on the GSUB tables, and `toPathData()` emitted `NaN`. Kiro replaced both with a direct cmap lookup, kerning, and a local path serializer. A guard now fails the build on non-finite coordinates.
 - Playwright in a real browser confirmed the earlier `favicon.ico` 404 is resolved: HTTP 200 in both apps, with 0 console errors.
 
+## Phase 02: marketing website
+
+### Spec
+
+`.kiro/specs/marketing-website/` is a Quick Spec (requirements, design, tasks). The owner authorized implementation right after the spec was written.
+
+### Browser review with Playwright MCP
+
+Kiro reviewed the EN and ES pages at 1440, 1280, 768, 390, and 360 px, in light and dark themes and with reduced motion. It drove every demo state with real clicks and keyboard input. The review found and fixed these defects:
+
+- At 360 px, the Spanish footer overflowed by 108 px. A grid column without `minmax(0, 1fr)` was part of the cause. The other part was a scoped `.status` class that collided with the global status-pill class (`white-space: nowrap`).
+- The demo's paper document legends and the manual-allocation legend sat on the fieldset border.
+- In dark mode, the "Print" and "Scan" step tiles became dark and hid their ink outlines.
+- The hero's hand-drawn "7" read as a "2".
+- The illustration and the revision graph were oversized on tablet.
+
+Measured (local production preview, no throttling): 8 requests, 140.6 KB transferred, LCP 208 ms, CLS 0.0003, no external requests, and 0 console errors. No Lighthouse run was made.
+
 ### Not used yet
 
 Agent hooks, Kiro Powers, and MCP servers other than Playwright. Future entries will record them when they are actually used.
